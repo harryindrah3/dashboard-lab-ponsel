@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {"api/sandbox.js": {"maxDuration": 30}},
+  "rewrites": [
+    {"source":"/api/sandbox/session","destination":"/api/sandbox?action=session"},
+    {"source":"/api/sandbox/catalog","destination":"/api/sandbox?action=catalog"},
+    {"source":"/api/sandbox/login","destination":"/api/sandbox?action=login"},
+    {"source":"/api/sandbox/logout","destination":"/api/sandbox?action=logout"},
+    {"source":"/api/sandbox/preview","destination":"/api/sandbox?action=preview"},
+    {"source":"/api/sandbox/commit","destination":"/api/sandbox?action=commit"}
+  ]
+}
