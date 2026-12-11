@@ -1,0 +1,2538 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Dashboard Admin Lab Ponsel</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        const target = params.get("hatch_target");
+        if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #eef2f4;
+        --surface: #ffffff;
+        --surface-2: #e3eaed;
+        --ink: #15222b;
+        --ink-2: #55636d;
+        --line: #d3dde1;
+        --accent: #0b6e5d;
+        --accent-soft: #dcefe9;
+        --amber: #b45309;
+        --amber-soft: #fbeed3;
+        --red: #b3261e;
+        --red-soft: #fbe3e1;
+        --green: #15803d;
+        --green-soft: #dcf2e3;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+        --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d141a;
+          --surface: #16212a;
+          --surface-2: #1e2c37;
+          --ink: #e8eff3;
+          --ink-2: #a3b2bc;
+          --line: #2b3c48;
+          --accent: #3ec9ae;
+          --accent-soft: #14332c;
+          --amber: #f5b04c;
+          --amber-soft: #3a2c10;
+          --red: #ff8a80;
+          --red-soft: #3d1d1a;
+          --green: #4ade80;
+          --green-soft: #14301f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: var(--sans);
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 15px;
+        line-height: 1.5;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      a { color: var(--accent); }
+
+      /* ---------- App layout ---------- */
+      .app { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
+      html[data-hatch-view="widget"] .app { display: none; }
+      html[data-hatch-view="widget"] .widget { display: flex; }
+      .widget { display: none; }
+
+      .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
+      .page-head h1 { font-size: 26px; line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
+      .page-head .sub { color: var(--ink-2); margin: 4px 0 0; font-size: 14px; max-width: 560px; }
+      .snapshot {
+        font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+        border: 1px solid var(--line); background: var(--surface);
+        padding: 8px 12px; border-radius: 10px; white-space: nowrap;
+      }
+      .snapshot b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- Saldo band ---------- */
+      .saldo-band {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px; display: grid; gap: 18px;
+        grid-template-columns: 1.2fr 2fr;
+      }
+      @media (max-width: 720px) { .saldo-band { grid-template-columns: 1fr; } }
+      .saldo-total .label { font-size: 13px; color: var(--ink-2); font-weight: 600; }
+      .saldo-total .amount { font-family: var(--mono); font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px; }
+      .saldo-total .note { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+      .akun-list { display: grid; gap: 10px; align-content: start; }
+      .akun {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+      }
+      .akun .nama { font-weight: 600; font-size: 14px; }
+      .akun .ket { font-size: 12.5px; color: var(--ink-2); }
+      .akun .nilai { font-family: var(--mono); font-weight: 600; font-size: 16px; white-space: nowrap; }
+      .akun .nilai.nol { color: var(--ink-2); font-weight: 500; }
+      .bar { height: 6px; border-radius: 99px; background: var(--surface); margin-top: 8px; overflow: hidden; }
+      .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+
+      /* ---------- Stat strip ---------- */
+      .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+      @media (max-width: 720px) { .stats { grid-template-columns: 1fr; } }
+      .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+      .stat .k { font-size: 13px; color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+      .stat .v { font-family: var(--mono); font-size: 24px; font-weight: 600; margin-top: 4px; }
+      .stat .d { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+      .dot { width: 9px; height: 9px; border-radius: 99px; flex: none; }
+      .dot.amber { background: var(--amber); }
+      .dot.red { background: var(--red); }
+      .dot.accent { background: var(--accent); }
+
+      /* ---------- Sections ---------- */
+      section.blok { margin-top: 28px; }
+      .blok-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+      .blok-head h2 { font-size: 19px; margin: 0; font-weight: 700; }
+      .blok-head p { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; }
+      .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+      .search {
+        font: inherit; font-size: 14px; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 8px 12px; min-width: 210px;
+      }
+      .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .chip {
+        font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 99px; padding: 6px 14px;
+      }
+      .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      .grid-2 { display: grid; grid-template-columns: 1.65fr 1fr; gap: 16px; align-items: start; }
+      @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+      /* ---------- Servis card ---------- */
+      .servis {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+      }
+      .servis-main { padding: 18px 20px; }
+      .servis-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+      .servis-id { font-family: var(--mono); font-size: 13px; color: var(--ink-2); font-weight: 600; }
+      .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+      .pill.tunggu { background: var(--amber-soft); color: var(--amber); }
+      .pill.belum { background: var(--red-soft); color: var(--red); }
+      .pill.aman { background: var(--green-soft); color: var(--green); }
+      .servis h3 { margin: 10px 0 2px; font-size: 19px; font-weight: 700; }
+      .servis .layanan { color: var(--ink-2); font-size: 14px; margin: 0; }
+      .alur { display: flex; flex-wrap: wrap; gap: 0; margin: 16px 0 4px; }
+      .alur .langkah { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+      .alur .langkah .titik { width: 22px; height: 22px; border-radius: 99px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 11px; background: var(--surface); color: var(--ink-2); flex: none; }
+      .alur .langkah.aktif { color: var(--amber); }
+      .alur .langkah.aktif .titik { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
+      .alur .langkah.selesai { color: var(--accent); }
+      .alur .langkah.selesai .titik { border-color: var(--accent); color: #fff; background: var(--accent); }
+      .alur .garis { width: 22px; height: 2px; background: var(--line); margin: 0 7px; align-self: center; flex: none; }
+      @media (max-width: 560px) { .alur .garis { width: 10px; margin: 0 4px; } .alur .langkah { font-size: 11.5px; } }
+      .tiga-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+      @media (max-width: 560px) { .tiga-status { grid-template-columns: 1fr; } }
+      .ts { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+      .ts .k { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+      .ts .v { font-weight: 700; font-size: 14px; margin-top: 2px; display: flex; align-items: center; gap: 7px; }
+      details.servis-detail { border-top: 1px solid var(--line); }
+      details.servis-detail summary {
+        cursor: pointer; padding: 12px 20px; font-weight: 600; font-size: 14px; color: var(--accent);
+        list-style: none; display: flex; align-items: center; gap: 8px;
+      }
+      details.servis-detail summary::-webkit-details-marker { display: none; }
+      details.servis-detail summary::after { content: "▾"; margin-left: auto; color: var(--ink-2); }
+      details.servis-detail[open ] summary::after { content: "▴"; }
+      .detail-body { padding: 4px 20px 18px; }
+      .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 22px; }
+      @media (max-width: 560px) { .detail-grid { grid-template-columns: 1fr; } }
+      .detail-grid dt { font-size: 12px; color: var(--ink-2); font-weight: 600; }
+      .detail-grid dd { margin: 1px 0 0; font-size: 14px; font-weight: 600; }
+      .detail-grid dd.mono { font-family: var(--mono); font-weight: 600; }
+      .peringatan {
+        margin-top: 14px; background: var(--amber-soft); border-radius: 12px; padding: 12px 14px;
+        font-size: 13.5px; color: var(--ink);
+      }
+      .peringatan b { color: var(--amber); }
+      .kosong {
+        background: var(--surface); border: 1px dashed var(--line); border-radius: 16px;
+        padding: 22px; color: var(--ink-2); font-size: 14px; text-align: center;
+      }
+      .tersembunyi { display: none !important; }
+
+      /* ---------- Daftar semua servis ---------- */
+      .pill.proses { background: var(--accent-soft); color: var(--accent); }
+      .pill.batal { background: var(--surface-2); color: var(--ink-2); }
+      .register { display: grid; gap: 8px; }
+      .job-row { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+      .job-row summary {
+        cursor: pointer; list-style: none; padding: 12px 16px;
+        display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center;
+      }
+      .job-row summary::-webkit-details-marker { display: none; }
+      .job-id { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink-2); }
+      .job-nama { display: block; font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
+      .job-keluhan { display: block; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
+      .job-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+      .job-tgl { font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+      .job-body { border-top: 1px solid var(--line); padding: 14px 16px 16px; }
+      .job-body dd { font-weight: 500; }
+      @media (max-width: 560px) {
+        .job-row summary { grid-template-columns: 40px minmax(0, 1fr); }
+        .job-side { grid-column: 2; flex-direction: row; align-items: center; }
+      }
+
+      /* ---------- Side panels ---------- */
+      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+      .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+      .panel .sub { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+      .tunggu-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+      .tunggu-item:first-of-type { border-top: none; padding-top: 2px; }
+      .tunggu-ikon {
+        width: 38px; height: 38px; border-radius: 10px; background: var(--amber-soft); color: var(--amber);
+        display: grid; place-items: center; flex: none;
+      }
+      .tunggu-item .nama { font-weight: 700; font-size: 14.5px; }
+      .tunggu-item .meta { font-size: 13px; color: var(--ink-2); }
+      .tunggu-item .eta { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--amber); margin-top: 2px; }
+      .progress { height: 6px; background: var(--surface-2); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+      .progress i { display: block; height: 100%; width: 40%; background: var(--amber); border-radius: 99px; }
+      .piutang-besar { font-family: var(--mono); font-size: 26px; font-weight: 600; }
+      .panel ul.rapi { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+      .panel ul.rapi li { margin: 4px 0; }
+      .panel ul.rapi b { color: var(--ink); }
+
+      /* ---------- Transaksi ---------- */
+      .tx-list { display: grid; gap: 10px; }
+      .tx {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+      }
+      .tx .kiri { min-width: 240px; flex: 1; }
+      .tx .judul { font-weight: 700; font-size: 14.5px; }
+      .tx .meta { font-size: 13px; color: var(--ink-2); }
+      .tx .meta .mono { font-family: var(--mono); font-size: 12.5px; }
+      .tx .jumlah { font-family: var(--mono); font-weight: 600; font-size: 16px; white-space: nowrap; }
+      .tx .jumlah.keluar { color: var(--red); }
+      .tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+      .tag.internal { background: var(--amber-soft); color: var(--amber); }
+
+      .catatan {
+        margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      }
+      @media (max-width: 860px) { .catatan { grid-template-columns: 1fr; } }
+      .catatan h3 { margin: 0 0 6px; font-size: 15px; }
+      .catatan p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+      footer { margin-top: 26px; color: var(--ink-2); font-size: 12.5px; text-align: center; }
+
+      /* ---------- Tindakan cepat di kartu servis ---------- */
+      .perintah {
+        margin-top: 16px; border: 1px solid var(--line); border-radius: 12px;
+        background: var(--surface-2); padding: 14px 16px;
+      }
+      .perintah .p-judul { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+      .perintah .p-judul svg { color: var(--accent); flex: none; }
+      .perintah .p-note { font-size: 12.5px; color: var(--ink-2); margin: 4px 0 0; }
+      .p-baris { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+      .p-baris label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+      .p-nominal, .p-metode {
+        font: inherit; font-size: 14px; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px;
+      }
+      .p-nominal { width: 150px; font-family: var(--mono); }
+      .p-nominal:focus, .p-metode:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .cmd-btn {
+        font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
+        border-radius: 99px; padding: 7px 14px;
+      }
+      .cmd-btn:hover { background: var(--accent-soft); }
+      .cmd-btn.utama { background: var(--accent); color: #fff; }
+      .cmd-btn.utama:hover { filter: brightness(1.08); }
+      .p-status { font-size: 12.5px; color: var(--red); margin-top: 8px; min-height: 1em; }
+      .p-status:empty { margin-top: 0; }
+      .job-body .perintah { margin-top: 14px; }
+      .prefill-note {
+        background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px;
+        padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px;
+      }
+      .login-hint {
+        background: var(--amber-soft); border-radius: 10px; padding: 10px 12px;
+        font-size: 13px; margin: 10px 0 0;
+      }
+      .backend-status {
+        display: none; margin: 0 0 14px; background: var(--red-soft);
+        border: 1px solid var(--red); border-radius: 12px; padding: 12px 14px; font-size: 13.5px;
+      }
+      .backend-status.tampil { display: block; }
+      .wa-draf { display: none; margin-top: 16px; border: 1px solid var(--accent); border-radius: 12px; padding: 14px 16px; }
+      .wa-draf.tampil { display: block; }
+      .wa-draf .wa-judul { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+      .wa-draf .wa-teks { margin: 0 0 8px; font-size: 14px; }
+      .wa-draf .wa-note { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); }
+
+      /* ---------- Panel tulis (database tiruan) ---------- */
+      .tiruan-banner {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+        background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 14px;
+        padding: 12px 16px; margin-bottom: 14px;
+      }
+      .tiruan-banner .tb-badge {
+        font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .04em;
+        background: var(--amber); color: #fff; border-radius: 8px; padding: 4px 10px; white-space: nowrap;
+      }
+      .tiruan-banner p { margin: 0; font-size: 13.5px; flex: 1; min-width: 240px; }
+      .panel-tulis { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+      .pt-head { padding: 18px 20px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; }
+      .pt-head h2 { font-size: 19px; margin: 0; font-weight: 700; }
+      .pt-head p { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; max-width: 640px; }
+      .pt-user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+      .pt-user .siapa { font-weight: 700; color: var(--ink); }
+      .pt-body { padding: 16px 20px 20px; }
+      .login-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+      @media (max-width: 720px) { .login-grid { grid-template-columns: 1fr; } }
+      .fld { display: grid; gap: 5px; }
+      .fld label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+      .fld input, .fld select, .fld textarea {
+        font: inherit; font-size: 14px; color: var(--ink);
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; width: 100%;
+      }
+      .fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .fld .mono-in { font-family: var(--mono); }
+      .btn {
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        border-radius: 10px; padding: 9px 18px; border: 1px solid var(--accent);
+        background: var(--accent); color: #fff;
+      }
+      .btn:hover { filter: brightness(1.08); }
+      .btn.sekunder { background: var(--surface); color: var(--accent); }
+      .btn.sekunder:hover { background: var(--accent-soft); filter: none; }
+      .btn.bahaya { background: var(--surface); color: var(--red); border-color: var(--red); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+      .form-err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 1em; }
+      .form-err:empty { margin-top: 0; }
+      .op-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .op-tab {
+        font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+        border-radius: 99px; padding: 7px 14px;
+      }
+      .op-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .op-form { display: none; }
+      .op-form.aktif { display: block; }
+      .op-form .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      @media (max-width: 640px) { .op-form .form-grid { grid-template-columns: 1fr; } }
+      .op-form .form-grid .lebar { grid-column: 1 / -1; }
+      .op-form .aksi { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .op-hint { font-size: 12.5px; color: var(--ink-2); margin: 0 0 12px; }
+      .pratinjau {
+        display: none; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+      }
+      .pratinjau.tampil { display: block; }
+      .pratinjau .pv-head {
+        padding: 10px 14px; font-weight: 700; font-size: 13.5px;
+        background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between;
+      }
+      .pratinjau .pv-head .req { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+      .pratinjau dl { margin: 0; padding: 12px 14px; display: grid; gap: 7px; }
+      .pratinjau .pv-row { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+      .pratinjau .pv-row dt { color: var(--ink-2); font-weight: 600; min-width: 150px; }
+      .pratinjau .pv-row dd { margin: 0; font-weight: 600; }
+      .pratinjau .pv-row dd.mono { font-family: var(--mono); }
+      .pv-block {
+        margin: 0 14px 12px; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; display: none;
+      }
+      .pv-block.tampil { display: block; }
+      .pv-block.err { background: var(--red-soft); color: var(--ink); }
+      .pv-block.err b { color: var(--red); }
+      .pv-block.warn { background: var(--amber-soft); color: var(--ink); }
+      .pv-block.warn b { color: var(--amber); }
+      .pv-block ul { margin: 4px 0 0; padding-left: 18px; }
+      .pratinjau .pv-aksi { padding: 0 14px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .hasil-ok {
+        display: none; margin-top: 16px; background: var(--green-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px;
+      }
+      .hasil-ok.tampil { display: block; }
+      .hasil-ok b { color: var(--green); }
+      .pt-bawah { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+      @media (max-width: 860px) { .pt-bawah { grid-template-columns: 1fr; } }
+      .mini-panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+      .mini-panel h3 { margin: 0 0 10px; font-size: 14.5px; font-weight: 700; }
+      .mini-row { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+      .mini-row:first-of-type { border-top: none; }
+      .mini-row .mr-nama { font-weight: 600; }
+      .mini-row .mr-meta { color: var(--ink-2); font-size: 12.5px; width: 100%; }
+      .mini-row .mr-nilai { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
+      .audit-list { display: grid; gap: 0; }
+      .audit-item { padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+      .audit-item:first-of-type { border-top: none; padding-top: 0; }
+      .audit-item .a-judul { font-weight: 700; }
+      .audit-item .a-meta { color: var(--ink-2); font-size: 12.5px; }
+      .audit-item .a-meta .mono { font-family: var(--mono); }
+      .audit-kosong { color: var(--ink-2); font-size: 13px; }
+
+
+      /* ---------- Versi sederhana ---------- */
+      .app { max-width: 880px; padding: 18px 16px 56px; }
+      .page-head h1 { font-size: 28px; }
+      .page-head .sub { font-size: 15px; }
+      .snapshot { font-family: var(--sans); }
+      .menu-cepat { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 16px 0 14px; }
+      @media (max-width: 640px) { .menu-cepat { grid-template-columns: 1fr; } }
+      .menu-cepat a {
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        min-height: 54px; padding: 12px 14px; border-radius: 14px; text-decoration: none;
+        font-weight: 800; font-size: 15.5px; background: var(--accent); color: #fff;
+      }
+      .menu-cepat a.kedua { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
+      .ringkas { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 6px 20px; }
+      .ringkas h2 { font-size: 17px; margin: 14px 0 4px; }
+      .ringkas-baris { display: flex; flex-wrap: wrap; gap: 2px 16px; justify-content: space-between; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+      .ringkas-baris .apa { color: var(--ink-2); font-size: 14.5px; }
+      .ringkas-baris .berapa { font-weight: 800; font-size: 17px; text-align: right; }
+      .ringkas-baris .berapa small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-2); }
+      @media (max-width: 640px) {
+        .ringkas-baris { flex-direction: column; align-items: flex-start; gap: 0; }
+        .ringkas-baris .berapa { text-align: left; }
+      }
+      .langkah-catat { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; font-size: 14px; color: var(--ink-2); }
+      .langkah-catat b { color: var(--accent); }
+      .op-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+      @media (max-width: 640px) { .op-tabs { grid-template-columns: repeat(2,1fr); } }
+      .op-tab { min-height: 54px; border-radius: 14px; font-size: 14.5px; padding: 10px 8px; }
+      .fld label { font-size: 14px; color: var(--ink); font-weight: 700; }
+      .fld input, .fld select, .search, .p-nominal, .p-metode { font-size: 16px; min-height: 48px; }
+      .btn { min-height: 50px; font-size: 15.5px; padding: 12px 22px; border-radius: 12px; }
+      .op-form .aksi .btn { width: 100%; }
+      .cmd-btn { min-height: 46px; font-size: 14px; padding: 10px 16px; }
+      .chip { min-height: 44px; font-size: 14px; padding: 9px 16px; }
+      .status-plain { display: grid; gap: 8px; margin: 14px 0 4px; font-size: 15px; }
+      .status-plain div { display: flex; gap: 10px; align-items: baseline; }
+      .status-plain .k { min-width: 118px; color: var(--ink-2); font-weight: 600; }
+      details.lainnya { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+      details.lainnya summary { cursor: pointer; font-weight: 700; padding: 12px 0; min-height: 48px; display: flex; align-items: center; }
+      details.lainnya .pt-bawah { margin: 0 0 14px; }
+      .nominal-bantu { font-size: 13px; color: var(--accent); font-weight: 700; min-height: 1em; }
+
+      /* ---------- Widget ---------- */
+      .widget {
+        flex-direction: column; gap: 4px; height: 100%; width: 100%;
+        padding: 16px 12px 10px; font-family: var(--sans); color: var(--ink);
+      }
+      .widget .w-label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+      .widget .w-total { font-family: var(--mono); font-size: 28px; line-height: 32px; font-weight: 500; white-space: nowrap; }
+      .widget .w-rows { font-size: 12.5px; line-height: 17px; color: var(--ink-2); display: grid; gap: 1px; }
+      .widget .w-rows b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+      .widget .w-servis { margin-top: auto; font-size: 12.5px; line-height: 17px; }
+      .widget .w-servis .pill { margin-right: 6px; }
+      .widget .w-short { display: none; }
+      html[data-hatch-size="small"] .widget .w-rows, html[data-hatch-size="watch"] .widget .w-rows,
+      html[data-hatch-size="watch_round"] .widget .w-rows { display: none; }
+      html[data-hatch-size="small"] .widget .w-total, html[data-hatch-size="watch"] .widget .w-total,
+      html[data-hatch-size="watch_round"] .widget .w-total { font-size: 20px; line-height: 24px; }
+      html[data-hatch-size="small"] .widget .w-full, html[data-hatch-size="watch"] .widget .w-full,
+      html[data-hatch-size="watch_round"] .widget .w-full { display: none; }
+      html[data-hatch-size="small"] .widget .w-short, html[data-hatch-size="watch"] .widget .w-short,
+      html[data-hatch-size="watch_round"] .widget .w-short { display: inline; }
+      html[data-hatch-size="small"] .widget .w-servis, html[data-hatch-size="watch"] .widget .w-servis,
+      html[data-hatch-size="watch_round"] .widget .w-servis { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+      html[data-hatch-size="large"] .widget .w-total { font-size: 48px; line-height: 52px; }
+      html[data-hatch-size="large"] .widget { gap: 10px; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ WIDGET ============ -->
+    <section class="widget" aria-label="Ringkasan Lab Ponsel">
+      <div class="w-label">Saldo Lab Ponsel</div>
+      <div class="w-total">Rp3.996.338</div>
+      <div class="w-rows">
+        <span>Dompet Digital <b>Rp2.891.338</b></span>
+        <span>Kas Tunai <b>Rp1.105.000</b></span>
+      </div>
+      <div class="w-servis">
+        <span class="pill tunggu">Menunggu LCD</span><span class="w-full">Servis #3 Ka Rini · ASUS ExpertBook · tiba 15 Des 2026</span><span class="w-short">Servis #3 · tiba 15 Des</span>
+      </div>
+    </section>
+
+    <!-- ============ APP ============ -->
+    <main class="app">
+      <div class="page-head">
+        <div>
+          <h1>Lab Ponsel</h1>
+          <p class="sub">Halo Harry. Ini ringkasan usaha dan tempat mencatat servis.</p>
+        </div>
+        <div class="snapshot">Data terakhir<br /><b>9 Des 2026</b></div>
+      </div>
+
+      <nav class="menu-cepat" aria-label="Mau apa hari ini">
+        <a href="#panelTulis">✎&nbsp; Catat sesuatu</a>
+        <a class="kedua" href="#daftarServisJudul">Servis masih berjalan (9)</a>
+        <a class="kedua" href="#fokusKaRini">Ka Rini — menunggu LCD</a>
+      </nav>
+
+      <div class="ringkas" aria-label="Ringkasan">
+        <h2>Ringkasan</h2>
+        <div class="ringkas-baris"><span class="apa">Uang usaha</span><span class="berapa">Rp3.996.338<small>Dompet Digital Rp2.891.338 · Tunai Rp1.105.000</small></span></div>
+        <div class="ringkas-baris"><span class="apa">Servis masih berjalan</span><span class="berapa">9 servis<small>dari 42 servis tercatat</small></span></div>
+        <div class="ringkas-baris"><span class="apa">Belum dibayar pelanggan</span><span class="berapa">Rp1.500.000<small>Ka Rini, ganti LCD laptop</small></span></div>
+        <div class="ringkas-baris"><span class="apa">Barang yang ditunggu</span><span class="berapa">LCD Ka Rini<small>perkiraan datang 15 Des 2026</small></span></div>
+      </div>
+
+      <!-- Panel operasional: tulis ke database tiruan -->
+      <section class="blok" aria-label="Catat sesuatu">
+        <div class="tiruan-banner" role="note">
+          <span class="tb-badge">MASIH LATIHAN</span>
+          <p><b>Catatan di sini belum masuk data asli.</b> Ini masih tempat latihan, jadi aman untuk dicoba-coba.</p>
+        </div>
+
+        <div class="panel-tulis" id="panelTulis">
+          <div class="pt-head">
+            <div>
+              <h2>Catat sesuatu</h2>
+              <p>Masuk dulu, lalu pilih mau mencatat apa. Sebelum tersimpan, kamu selalu diminta memeriksa dulu.</p>
+            </div>
+            <div class="pt-user tersembunyi" id="ptUser">
+              <span>Halo, <span class="siapa">Harry</span></span>
+              <button class="btn sekunder" type="button" id="btnKeluar" style="padding:6px 12px; font-size:13px;">Keluar</button>
+            </div>
+          </div>
+          <div class="pt-body">
+            <div class="backend-status" id="backendStatus" role="alert"></div>
+            <!-- Login -->
+            <form id="formLogin" novalidate>
+              <div class="login-grid">
+                <div class="fld">
+                  <label for="loginUser">Nama</label>
+                  <input id="loginUser" type="text" autocomplete="username" value="Harry" placeholder="Harry" />
+                </div>
+                <div class="fld">
+                  <label for="loginPass">Kata sandi</label>
+                  <input id="loginPass" type="password" autocomplete="current-password" placeholder="Kata sandi akun admin" />
+                </div>
+                <button class="btn" type="submit">Masuk</button>
+              </div>
+              <div class="form-err" id="loginErr" role="alert"></div>
+              <p class="login-hint tersembunyi" id="loginHint" role="status"></p>
+              <p class="op-hint" style="margin:10px 0 0;">Kata sandi tidak disimpan di halaman ini.</p>
+            </form>
+
+            <!-- Isi panel setelah login -->
+            <div id="ptIsi" class="tersembunyi">
+              <div class="prefill-note tersembunyi" id="prefillNote" role="status"></div>
+              <p class="langkah-catat"><span><b>1.</b> Pilih mau catat apa</span><span><b>2.</b> Isi</span><span><b>3.</b> Periksa, lalu simpan</span></p>
+              <div class="op-tabs" role="group" aria-label="Pilih mau mencatat apa">
+                <button class="op-tab" type="button" data-op="bayar" aria-pressed="true">Terima pembayaran</button>
+                <button class="op-tab" type="button" data-op="status" aria-pressed="false">Majukan pekerjaan</button>
+                <button class="op-tab" type="button" data-op="serah" aria-pressed="false">Unit diambil pelanggan</button>
+                <button class="op-tab" type="button" data-op="tiba" aria-pressed="false">Barang datang</button>
+                <button class="op-tab" type="button" data-op="pakai" aria-pressed="false">Pakai barang</button>
+                <button class="op-tab" type="button" data-op="opname" aria-pressed="false">Hitung stok</button>
+              </div>
+
+              <!-- 1. Pembayaran -->
+              <form class="op-form aktif" id="form-bayar" novalidate>
+                <p class="op-hint">Pelanggan membayar DP atau melunasi. Isi berapa yang diterima.</p>
+                <div class="form-grid">
+                  <div class="fld">
+                    <label for="bayarServis">Servis mana?</label>
+                    <select id="bayarServis" data-select-servis></select>
+                  </div>
+                  <div class="fld">
+                    <label for="bayarJenis">DP atau lunas?</label>
+                    <select id="bayarJenis">
+                      <option value="DP">DP — bayar sebagian dulu</option>
+                      <option value="lunas">Lunas — bayar sisanya sampai habis</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label for="bayarNominal">Berapa rupiah yang diterima?</label>
+                    <input id="bayarNominal" class="mono-in" type="text" inputmode="numeric" placeholder="cth. 500.000" />
+                  </div>
+                  <div class="fld">
+                    <label for="bayarMetode">Dibayar pakai apa?</label>
+                    <select id="bayarMetode">
+                      <option value="Tunai">Tunai</option>
+                      <option value="DD">Dompet Digital</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label for="bayarTanggal">Tanggal diterima</label>
+                    <input id="bayarTanggal" type="date" value="2026-12-11" />
+                  </div>
+                  <div class="fld lebar">
+                    <label for="bayarAlasan">Catatan singkat (wajib diisi)</label>
+                    <input id="bayarAlasan" type="text" maxlength="500" placeholder="cth. DP diterima tunai di konter" />
+                  </div>
+                </div>
+                <div class="aksi">
+                  <button class="btn" type="submit">Periksa dulu sebelum disimpan</button>
+                </div>
+              </form>
+
+              <!-- 2. Status teknis -->
+              <form class="op-form" id="form-status" novalidate>
+                <p class="op-hint">Pekerjaan maju satu tahap: baru masuk → dikerjakan → selesai. Pembayaran tidak ikut berubah.</p>
+                <div class="form-grid">
+                  <div class="fld">
+                    <label for="statusServis">Servis mana?</label>
+                    <select id="statusServis" data-select-servis></select>
+                  </div>
+                  <div class="fld">
+                    <label for="statusBaru">Jadi tahap apa?</label>
+                    <select id="statusBaru">
+                      <option value="">Pilih servis dulu</option>
+                    </select>
+                  </div>
+                  <div class="fld lebar">
+                    <label for="statusAlasan">Catatan singkat (wajib diisi)</label>
+                    <input id="statusAlasan" type="text" maxlength="500" placeholder="cth. LCD terpasang, tinggal uji sentuh" />
+                  </div>
+                </div>
+                <div class="aksi">
+                  <button class="btn" type="submit">Periksa dulu sebelum disimpan</button>
+                </div>
+              </form>
+
+              <!-- 3. Serah-terima -->
+              <form class="op-form" id="form-serah" novalidate>
+                <p class="op-hint">Unit sudah benar-benar diambil pelanggan. Ini tidak otomatis membuat tagihan lunas.</p>
+                <div class="form-grid">
+                  <div class="fld">
+                    <label for="serahServis">Servis mana?</label>
+                    <select id="serahServis" data-select-servis></select>
+                  </div>
+                  <div class="fld lebar">
+                    <label for="serahAlasan">Catatan singkat (wajib diisi)</label>
+                    <input id="serahAlasan" type="text" maxlength="500" placeholder="cth. Diambil sendiri oleh pelanggan" />
+                  </div>
+                </div>
+                <div class="aksi">
+                  <button class="btn" type="submit">Periksa dulu sebelum disimpan</button>
+                </div>
+              </form>
+
+              <!-- 4. Sparepart tiba -->
+              <form class="op-form" id="form-tiba" novalidate>
+                <p class="op-hint">Barang pesanan sudah datang. Belum berarti sudah terpasang.</p>
+                <div class="form-grid">
+                  <div class="fld">
+                    <label for="tibaItem">Barang pesanan apa?</label>
+                    <select id="tibaItem" data-select-po></select>
+                  </div>
+                  <div class="fld">
+                    <label for="tibaJumlah">Berapa yang datang?</label>
+                    <input id="tibaJumlah" class="mono-in" type="text" inputmode="numeric" value="1" />
+                  </div>
+                  <div class="fld lebar">
+                    <label for="tibaAlasan">Catatan singkat (wajib diisi)</label>
+                    <input id="tibaAlasan" type="text" maxlength="500" placeholder="cth. Dari Market Comp, kode panel sudah diverifikasi" />
+                  </div>
+                </div>
+                <div class="aksi">
+                  <button class="btn" type="submit">Periksa dulu sebelum disimpan</button>
+                </div>
+              </form>
+
+              <!-- 5. Pakai stok -->
+              <form class="op-form" id="form-pakai" novalidate>
+                <p class="op-hint">Barang dari stok dipakai untuk satu servis, stok berkurang.</p>
+                <div class="form-grid">
+                  <div class="fld">
+                    <label for="pakaiSku">Barang apa?</label>
+                    <select id="pakaiSku" data-select-stok></select>
+                  </div>
+                  <div class="fld">
+                    <label for="pakaiServis">Untuk servis mana?</label>
+                    <select id="pakaiServis" data-select-servis></select>
+                  </div>
+                  <div class="fld">
+                    <label for="pakaiJumlah">Berapa yang dipakai?</label>
+                    <input id="pakaiJumlah" class="mono-in" type="text" inputmode="numeric" value="1" />
+                  </div>
+                  <div class="fld lebar">
+                    <label for="pakaiAlasan">Catatan singkat (wajib diisi)</label>
+                    <input id="pakaiAlasan" type="text" maxlength="500" placeholder="cth. LCD terpasang di unit pelanggan" />
+                  </div>
+                </div>
+                <div class="aksi">
+                  <button class="btn" type="submit">Periksa dulu sebelum disimpan</button>
+                </div>
+              </form>
+
+              <!-- 6. Opname -->
+              <form class="op-form" id="form-opname" novalidate>
+                <p class="op-hint">Hitung barang yang benar-benar ada di rak, lalu isi jumlahnya.</p>
+                <div class="form-grid">
+                  <div class="fld">
+                    <label for="opnameSku">Barang apa?</label>
+                    <select id="opnameSku" data-select-stok></select>
+                  </div>
+                  <div class="fld">
+                    <label for="opnameFisik">Ada berapa di rak?</label>
+                    <input id="opnameFisik" class="mono-in" type="text" inputmode="numeric" placeholder="cth. 0" />
+                  </div>
+                  <div class="fld lebar">
+                    <label for="opnameAlasan">Catatan singkat (wajib diisi)</label>
+                    <input id="opnameAlasan" type="text" maxlength="500" placeholder="cth. Sudah dipakai di servis #21 tapi belum tercatat" />
+                  </div>
+                </div>
+                <div class="aksi">
+                  <button class="btn" type="submit">Periksa dulu sebelum disimpan</button>
+                </div>
+              </form>
+
+              <!-- Pratinjau -->
+              <div class="pratinjau" id="pratinjau" aria-live="polite">
+                <div class="pv-head"><span id="pvJudul">Periksa dulu</span><span class="req" id="pvReq"></span></div>
+                <dl id="pvIsi"></dl>
+                <div class="pv-block err" id="pvErr"><b>Ditolak:</b><ul id="pvErrList"></ul></div>
+                <div class="pv-block warn" id="pvWarn"><b>Perhatian:</b><ul id="pvWarnList"></ul></div>
+                <div class="pv-aksi">
+                  <button class="btn" type="button" id="btnKonfirmasi">Ya, simpan</button>
+                  <button class="btn sekunder" type="button" id="btnBatalPv">Kembali, ubah dulu</button>
+                </div>
+              </div>
+              <div class="hasil-ok" id="hasilOk" role="status"></div>
+              <div class="wa-draf" id="waDraf">
+                <div class="wa-judul">Pesan WhatsApp — belum dikirim</div>
+                <p class="wa-teks" id="waDrafTeks"></p>
+                <p class="wa-note">Ini baru contoh pesan. Belum terkirim ke pelanggan.</p>
+                <button class="btn sekunder" type="button" id="btnTutupWa" style="padding:6px 12px; font-size:13px;">Tutup</button>
+              </div>
+
+              <!-- Keadaan tiruan + audit -->
+              <details class="lainnya" id="dataLatihan"><summary>Lihat data latihan &amp; catatan yang sudah disimpan</summary><div class="pt-bawah">
+                <div class="mini-panel">
+                  <h3>Servis (data latihan)</h3>
+                  <div id="keadaanServis"></div>
+                  <h3 style="margin-top:16px;">Stok (data latihan)</h3>
+                  <div id="keadaanStok"></div>
+                </div>
+                <div class="mini-panel">
+                  <h3>Catatan yang sudah disimpan</h3>
+                  <div class="audit-list" id="auditList">
+                    <p class="audit-kosong">Belum ada yang disimpan.</p>
+                  </div>
+                </div>
+              </div></details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Perlu perhatian -->
+      <section class="blok">
+        <div class="blok-head">
+          <div>
+            <h2 id="fokusKaRini">Perlu perhatian: Ka Rini</h2>
+            <p>Laptopnya menunggu LCD datang, perkiraan 15 Des 2026.</p>
+          </div>
+        </div>
+
+        <div>
+          <div>
+            <article class="servis" data-nama="ka rini asus expertbook b1402cva ganti lcd laptop" data-status="aktif belum-lunas">
+              <div class="servis-main">
+                <div class="servis-top">
+                  <span class="servis-id">SERVIS #3</span>
+                  <span class="pill tunggu">Baru masuk · menunggu LCD</span>
+                </div>
+                <h3>Ka Rini — ASUS ExpertBook B1402CVA</h3>
+                <p class="layanan">Ganti LCD laptop</p>
+
+                <div class="status-plain">
+                  <div><span class="k">Pekerjaan</span><span>Menunggu LCD datang</span></div>
+                  <div><span class="k">Pembayaran</span><span><b>Belum bayar</b> — tagihan Rp1.500.000</span></div>
+                  <div><span class="k">Unit</span><span>Masih di Lab Ponsel, belum diambil</span></div>
+                </div>
+
+                <div class="perintah" data-perintah data-id="3" data-nama="Ka Rini — ASUS ExpertBook B1402CVA">
+                  <div class="p-judul">Mau catat apa untuk Ka Rini?</div>
+                  <p class="p-note">Tekan tombolnya, isian di bagian “Catat sesuatu” di atas langsung terisi. Tinggal periksa lalu simpan.</p>
+                  <div class="p-baris">
+                    <button class="cmd-btn utama" type="button" data-aksi="tiba" data-sku="LCD-EXP">LCD sudah datang</button>
+                    <button class="cmd-btn" type="button" data-aksi="status">Majukan pekerjaan</button>
+                    <button class="cmd-btn" type="button" data-aksi="wa" data-wa="Halo Ka Rini, LCD untuk laptop ASUS ExpertBook B1402CVA sudah tiba di Lab Ponsel dan laptop mulai kami kerjakan. Kami kabari lagi setelah pengerjaan selesai. Terima kasih.">Buat pesan WA</button>
+                  </div>
+                  <div class="p-baris">
+                    <label for="nominal3">Kalau Ka Rini membayar, berapa?</label>
+                    <input class="p-nominal" id="nominal3" type="text" inputmode="numeric" value="1.500.000" aria-label="Nominal pembayaran servis 3" />
+                    <select class="p-metode" id="metode3" aria-label="Metode pembayaran servis 3">
+                      <option value="tunai">Tunai</option>
+                      <option value="dompet digital">Dompet Digital</option>
+                    </select>
+                    <button class="cmd-btn" type="button" data-bayar="dp">Catat DP</button>
+                    <button class="cmd-btn" type="button" data-bayar="lunas">Catat lunas</button>
+                  </div>
+                  <div class="p-status" role="status"></div>
+                </div>
+              </div>
+              <details class="servis-detail">
+                <summary>Lihat rincian Ka Rini</summary>
+                <div class="detail-body">
+                  <dl class="detail-grid">
+                    <div><dt>Pelanggan</dt><dd>Ka Rini</dd></div>
+                    <div><dt>Perangkat</dt><dd>ASUS ExpertBook B1402CVA</dd></div>
+                    <div><dt>Layanan</dt><dd>Ganti LCD laptop</dd></div>
+                    <div><dt>Sparepart ditunggu</dt><dd>LCD dari Market Comp</dd></div>
+                    <div><dt>Estimasi sparepart tiba</dt><dd>15 Desember 2026</dd></div>
+                    <div><dt>Tagihan ke pelanggan</dt><dd class="mono">Rp1.500.000</dd></div>
+                    <div><dt>Biaya ditetapkan</dt><dd>23 Oktober 2026</dd></div>
+                    <div><dt>Pembayaran diterima</dt><dd>Belum ada</dd></div>
+                  </dl>
+                  <div class="peringatan">
+                    <b>Jangan tertukar:</b> Rp567.400 itu <b>harga beli LCD</b> dari toko, bukan pembayaran dari Ka Rini. Ka Rini belum membayar apa pun, jadi notanya jangan ditulis “lunas”.
+                  </div>
+                </div>
+              </details>
+            </article>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Daftar semua servis -->
+      <section class="blok">
+        <div class="blok-head">
+          <div>
+            <h2 id="daftarServisJudul">Servis pelanggan</h2>
+            <p>Yang tampil duluan: servis yang masih berjalan. Tekan satu baris untuk melihat rinciannya.</p>
+          </div>
+          <div class="tools">
+            <input class="search" id="cariServis" type="search" placeholder="Cari nama pelanggan atau perangkat…" aria-label="Cari servis" />
+            <button class="chip" type="button" data-filter="berjalan" aria-pressed="true">Masih berjalan · 9</button>
+            <button class="chip" type="button" data-filter="selesai" aria-pressed="false">Sudah selesai · 27</button>
+            <button class="chip" type="button" data-filter="batal" aria-pressed="false">Dibatalkan · 6</button>
+            <button class="chip" type="button" data-filter="semua" aria-pressed="false">Semua · 42</button>
+          </div>
+        </div>
+        <div class="register" id="daftarServis">
+                    <details class="job-row" data-group="selesai" data-search="42 belum disebutkan (servis kamera reno6) oppo reno6 4g (mengikuti identitas pembelian kamera #135) servis penggantian modul kamera depan; harry mengonfirmasi sudah diservis, pembayaran rp130.000 tunai. sudah diserahkan">
+            <summary>
+              <span class="job-id">#42</span>
+              <span><span class="job-nama">Belum disebutkan (servis kamera Reno6) — Oppo Reno6 4G (mengikuti identitas pembelian kamera #135)</span><span class="job-keluhan">Servis penggantian modul kamera depan; Harry mengonfirmasi sudah diservis, pembayaran Rp130.000 tunai.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">7 Des 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Servis penggantian modul kamera depan; Harry mengonfirmasi sudah diservis, pembayaran Rp130.000 tunai.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil dan pembayaran Rp130.000 tunai tercatat. Nama pelanggan belum disebutkan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>7 Desember 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>7 Desember 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="41 el (tetangga) oppo reno 5 4g ganti lcd; biaya yang disampaikan rp285.000, masih menunggu konfirmasi. menunggu persetujuan">
+            <summary>
+              <span class="job-id">#41</span>
+              <span><span class="job-nama">EL (tetangga) — Oppo Reno 5 4G</span><span class="job-keluhan">Ganti LCD; biaya yang disampaikan Rp285.000, masih menunggu konfirmasi.</span></span>
+              <span class="job-side"><span class="pill tunggu">Menunggu persetujuan</span><span class="job-tgl">6 Des 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD; biaya yang disampaikan Rp285.000, masih menunggu konfirmasi.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit dititipkan di Lab Ponsel. Tunggu konfirmasi pelanggan untuk penggantian LCD Rp285.000; varian belum dipilih. Jangan chat supplier sampai ada arahan baru Harry.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>6 Desember 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>6 Desember 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="40 belum disebutkan (samsung a13) samsung a13 4g penggantian lcd og. sudah diserahkan">
+            <summary>
+              <span class="job-id">#40</span>
+              <span><span class="job-nama">Belum disebutkan (Samsung A13) — Samsung A13 4G</span><span class="job-keluhan">Penggantian LCD OG.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">30 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Penggantian LCD OG.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp250.000 tunai (transaksi #122).</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>30 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>30 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="39 ibu era pc all-in-one putih; merek/model belum dikonfirmasi permintaan install windows dan keluhan kamera tidak berfungsi. komplain">
+            <summary>
+              <span class="job-id">#39</span>
+              <span><span class="job-nama">Ibu Era — PC All-in-One putih; merek/model belum dikonfirmasi</span><span class="job-keluhan">Permintaan install Windows dan keluhan kamera tidak berfungsi.</span></span>
+              <span class="job-side"><span class="pill belum">Komplain</span><span class="job-tgl">30 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Permintaan install Windows dan keluhan kamera tidak berfungsi.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diterima kembali di Lab Ponsel untuk penanganan komplain. Periksa keyboard layar/pengaturan Windows; permintaan Windows Pro dicatat. Verifikasi kebutuhan edisi, lisensi dan pengamanan data sebelum instal ulang. Belum ada hasil pemeriksaan atau pengerjaan selesai.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>30 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>4 Desember 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="38 pak dodi laptop — referensi keyboard lenovo thinkpad 13/t460s (model unit belum terverifikasi) penggantian keyboard laptop; harry mengonfirmasi pengerjaan sudah selesai. sudah diserahkan">
+            <summary>
+              <span class="job-id">#38</span>
+              <span><span class="job-nama">Pak Dodi — Laptop — referensi keyboard Lenovo ThinkPad 13/T460S (model unit belum terverifikasi)</span><span class="job-keluhan">Penggantian keyboard laptop; Harry mengonfirmasi pengerjaan sudah selesai.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">28 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Penggantian keyboard laptop; Harry mengonfirmasi pengerjaan sudah selesai.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; selesai ganti keyboard dan lunas Rp350.000 tunai (transaksi #110). Tidak ada tindak lanjut pengambilan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>28 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>28 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="37 ka anto vivo y16 ganti lcd sudah diserahkan">
+            <summary>
+              <span class="job-id">#37</span>
+              <span><span class="job-nama">ka Anto — Vivo Y16</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">27 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp250.000 tunai, transaksi #88.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>27 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>30 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="36 tanpa nama (itel a6610l) itel a6610l ganti lcd sudah diserahkan">
+            <summary>
+              <span class="job-id">#36</span>
+              <span><span class="job-nama">Tanpa nama (itel A6610L) — itel A6610L</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">27 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp250.000 tunai.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>27 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>30 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="35 ibu era laptop hp (model belum disebutkan) mic tidak berfungsi sudah diserahkan">
+            <summary>
+              <span class="job-id">#35</span>
+              <span><span class="job-nama">Ibu Era — Laptop HP (model belum disebutkan)</span><span class="job-keluhan">Mic tidak berfungsi</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">26 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Mic tidak berfungsi</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp25.000 tunai.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>26 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>26 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="34 pak rudi oppo a37 ganti baterai, keypad, flex on/off dan flex volume sudah diserahkan">
+            <summary>
+              <span class="job-id">#34</span>
+              <span><span class="job-nama">Pak Rudi — Oppo A37</span><span class="job-keluhan">Ganti baterai, keypad, flex on/off dan flex volume</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">25 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti baterai, keypad, flex on/off dan flex volume</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp250.000 tunai. Tidak ada tindak lanjut pengambilan/pembayaran.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>25 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>4 Desember 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="33 pak rudi samsung sm-t285 ganti lcd, keypad dan tombol dalam menunggu persetujuan">
+            <summary>
+              <span class="job-id">#33</span>
+              <span><span class="job-nama">Pak Rudi — Samsung SM-T285</span><span class="job-keluhan">Ganti LCD, keypad dan tombol dalam</span></span>
+              <span class="job-side"><span class="pill tunggu">Menunggu persetujuan</span><span class="job-tgl">25 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD, keypad dan tombol dalam</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Menunggu jawaban Pak Rudi: persetujuan #33 Rp375.000 dan #34 Rp250.000 secara terpisah.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>25 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>27 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="32 tanpa nama (vivo y03) vivo y03 ganti lcd sudah diserahkan">
+            <summary>
+              <span class="job-id">#32</span>
+              <span><span class="job-nama">Tanpa nama (Vivo Y03) — Vivo Y03</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">24 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp250.000 via DD sudah tercatat sebelumnya.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>24 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>27 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="31 nurvika gobel a5 2020 menurut pelanggan: saat dicas bisa hidup, ketika charger dilepas perangkat mati. sudah diserahkan">
+            <summary>
+              <span class="job-id">#31</span>
+              <span><span class="job-nama">Nurvika Gobel — A5 2020</span><span class="job-keluhan">Menurut pelanggan: saat dicas bisa hidup, ketika charger dilepas perangkat mati.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Menurut pelanggan: saat dicas bisa hidup, ketika charger dilepas perangkat mati.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; Rp100.000 sudah dibayar via DD pada 2026-11-21.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>19 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>21 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="30 ibu nursanti vivo y17s masuk kembali setelah servis #24 sudah diambil; pekerjaan baru ganti lcd. lcd sudah dipesan menurut harry. sudah diserahkan">
+            <summary>
+              <span class="job-id">#30</span>
+              <span><span class="job-nama">Ibu Nursanti — Vivo Y17s</span><span class="job-keluhan">Masuk kembali setelah servis #24 sudah diambil; pekerjaan baru ganti LCD. LCD sudah dipesan menurut Harry.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Masuk kembali setelah servis #24 sudah diambil; pekerjaan baru ganti LCD. LCD sudah dipesan menurut Harry.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Sudah diambil; lunas tunai Rp240.000 setelah potongan kompensasi Rp45.000 dari tagihan Rp285.000 termasuk tempered glass. Catat insiden fleksibel sidik jari; tindak lanjut penggantian belum disebutkan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>19 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>21 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="29 pak rudi a52 4g setelah ganti lcd, saat dicas tidak ada arus menurut laporan harry. perlu diperiksa apakah perangkat masih hidup atau tidak. sudah diserahkan">
+            <summary>
+              <span class="job-id">#29</span>
+              <span><span class="job-nama">Pak Rudi — A52 4G</span><span class="job-keluhan">Setelah ganti LCD, saat dicas tidak ada arus menurut laporan Harry. Perlu diperiksa apakah perangkat masih…</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Setelah ganti LCD, saat dicas tidak ada arus menurut laporan Harry. Perlu diperiksa apakah perangkat masih hidup atau tidak.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; pembayaran Rp250.000 tunai tercatat.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>19 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="28 desri oppo a83 frp sudah diserahkan">
+            <summary>
+              <span class="job-id">#28</span>
+              <span><span class="job-nama">Desri — Oppo A83</span><span class="job-keluhan">FRP</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">13 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>FRP</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas via DD Rp100000.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>13 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="27 pak wawan acer e5-421-28sd masih blue screen setelah ssd diformat dan windows diinstal ulang. sudah diserahkan">
+            <summary>
+              <span class="job-id">#27</span>
+              <span><span class="job-nama">Pak Wawan — Acer E5-421-28SD</span><span class="job-keluhan">Masih blue screen setelah SSD diformat dan Windows diinstal ulang.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">13 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Masih blue screen setelah SSD diformat dan Windows diinstal ulang.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; pembayaran Rp75.000 diterima tunai pada 2026-11-14.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>13 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>14 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="26 ibu nursanti samsung a03 saat dicas mati-hidup; keypad dan switch on/off rusak menurut laporan harry. sudah diserahkan">
+            <summary>
+              <span class="job-id">#26</span>
+              <span><span class="job-nama">Ibu Nursanti — Samsung A03</span><span class="job-keluhan">Saat dicas mati-hidup; keypad dan switch on/off rusak menurut laporan Harry.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">12 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Saat dicas mati-hidup; keypad dan switch on/off rusak menurut laporan Harry.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil Ibu Nursanti; tagihan Rp125.000 sudah dibayar tunai pada 2026-11-14.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>12 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>14 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="25 ibu indri oppo a16 restart di logo; di pojok kiri bawah tertulis recovery mode. sudah diserahkan">
+            <summary>
+              <span class="job-id">#25</span>
+              <span><span class="job-nama">Ibu Indri — Oppo A16</span><span class="job-keluhan">Restart di logo; di pojok kiri bawah tertulis recovery mode.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">12 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Restart di logo; di pojok kiri bawah tertulis recovery mode.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas via DD Rp125000.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>12 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="24 ibu nursanti vivo y17s mati tiba-tiba. sudah diserahkan">
+            <summary>
+              <span class="job-id">#24</span>
+              <span><span class="job-nama">Ibu Nursanti — Vivo Y17s</span><span class="job-keluhan">Mati tiba-tiba.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">12 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Mati tiba-tiba.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil Ibu Nursanti; tagihan Rp125.000 sudah dibayar tunai pada 2026-11-14.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>12 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>14 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="23 kak sri dlh samsung seri a menyala hingga logo samsung, kemudian mati. sudah diserahkan">
+            <summary>
+              <span class="job-id">#23</span>
+              <span><span class="job-nama">kak Sri DLH — Samsung Seri A</span><span class="job-keluhan">Menyala hingga logo Samsung, kemudian mati.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">11 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Menyala hingga logo Samsung, kemudian mati.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; pembayaran Rp50.000 via DD tercatat.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>11 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="22 akbar iphone 13 basic lcd hitam, hanya ada garis hijau di tepi atas. menurut harry: jika ditekan on mati, jika ditekan on lagi hidup. sudah diserahkan">
+            <summary>
+              <span class="job-id">#22</span>
+              <span><span class="job-nama">Akbar — iPhone 13 basic</span><span class="job-keluhan">LCD hitam, hanya ada garis hijau di tepi atas. Menurut Harry: jika ditekan on mati, jika ditekan on lagi hi…</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">10 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>LCD hitam, hanya ada garis hijau di tepi atas. Menurut Harry: jika ditekan on mati, jika ditekan on lagi hidup.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil Akbar; tagihan Rp550.000 sudah dibayar via DD.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>10 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>11 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="21 adeknya mis — tetangga rumah oppo a15 ganti lcd; biaya rp250.000. perbaikan tombol ditawarkan rp50.000, belum dikonfirmasi pelanggan. sudah diserahkan">
+            <summary>
+              <span class="job-id">#21</span>
+              <span><span class="job-nama">Adeknya Mis — tetangga rumah — Oppo A15</span><span class="job-keluhan">Ganti LCD; biaya Rp250.000. Perbaikan tombol ditawarkan Rp50.000, belum dikonfirmasi pelanggan.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">9 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD; biaya Rp250.000. Perbaikan tombol ditawarkan Rp50.000, belum dikonfirmasi pelanggan.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah dijemput; pembayaran lunas total Rp300.000 (DP DD Rp100.000 + pelunasan tunai Rp200.000). Stok LCD ID8 sudah dikurangi 1 pcs.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>9 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>19 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="20 ka santi vivo y18 menurut pelanggan: saat dicas menyala; setelah charger dicabut, beberapa saat kemudian mati. sudah diserahkan">
+            <summary>
+              <span class="job-id">#20</span>
+              <span><span class="job-nama">ka Santi — Vivo Y18</span><span class="job-keluhan">Menurut pelanggan: saat dicas menyala; setelah charger dicabut, beberapa saat kemudian mati.</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">9 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Menurut pelanggan: saat dicas menyala; setelah charger dicabut, beberapa saat kemudian mati.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil dan tagihan Rp250.000 sudah dibayar tunai pada 2026-11-13.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>9 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>14 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="19 pak abdul kadir oppo a53 ganti lcd sudah diserahkan">
+            <summary>
+              <span class="job-id">#19</span>
+              <span><span class="job-nama">Pak Abdul Kadir — Oppo A53</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">8 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; lunas Rp250.000 tunai. Tidak ada tindak lanjut pengambilan/pembayaran.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>8 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>3 Desember 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="18 ka yanti sm t331 firmware issue selesai">
+            <summary>
+              <span class="job-id">#18</span>
+              <span><span class="job-nama">ka Yanti — SM T331</span><span class="job-keluhan">Firmware issue</span></span>
+              <span class="job-side"><span class="pill aman">Selesai</span><span class="job-tgl">5 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Firmware issue</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Tunda menghubungi pelanggan: masih menunggu uang, sudah konfirmasi kepada Harry.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>5 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="17 ka yanti oppo reno 4f keypad volume copot sudah diserahkan">
+            <summary>
+              <span class="job-id">#17</span>
+              <span><span class="job-nama">ka Yanti — Oppo Reno 4f</span><span class="job-keluhan">Keypad volume copot</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">5 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Keypad volume copot</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil ka Yanti; tagihan Rp75.000 sudah dibayar tunai sebelumnya. Tidak ada pemasukan tambahan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>5 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>14 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="16 ka yanti oppo a17 tombol power keras sudah diserahkan">
+            <summary>
+              <span class="job-id">#16</span>
+              <span><span class="job-nama">ka Yanti — Oppo A17</span><span class="job-keluhan">Tombol power keras</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">5 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Tombol power keras</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; tagihan Rp90.000 sudah dibayar via DD.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>5 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>9 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="batal" data-search="15 pak mulyadi samsung tab 10 plus frp (factory reset protection) dibatalkan">
+            <summary>
+              <span class="job-id">#15</span>
+              <span><span class="job-nama">Pak Mulyadi — Samsung Tab 10 Plus</span><span class="job-keluhan">FRP (Factory Reset Protection)</span></span>
+              <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">3 Nov 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>FRP (Factory Reset Protection)</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Servis dibatalkan; unit sudah diambil Pak Mulyadi. Biaya/pembayaran tidak disebutkan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>3 November 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>14 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="batal" data-search="14 ibu herawati — tk negeri pembina paleleh axio my book pro k3 mati total dibatalkan">
+            <summary>
+              <span class="job-id">#14</span>
+              <span><span class="job-nama">Ibu Herawati — TK Negeri Pembina Paleleh — AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
+              <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">31 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Mati total</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Dibatalkan: short internal CPU. Konfirmasi penyerahan/pengambilan unit; biaya belum disebutkan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>31 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>8 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="batal" data-search="13 ibu herawati — tk negeri pembina paleleh axio my book pro k3 mati total dibatalkan">
+            <summary>
+              <span class="job-id">#13</span>
+              <span><span class="job-nama">Ibu Herawati — TK Negeri Pembina Paleleh — AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
+              <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">28 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Mati total</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Dibatalkan: short internal CPU. Konfirmasi penyerahan/pengambilan unit; biaya belum disebutkan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>28 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>8 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="12 ibu sepni — tk negeri pembina kulango axio my book pro k3 mati total selesai">
+            <summary>
+              <span class="job-id">#12</span>
+              <span><span class="job-nama">Ibu Sepni — TK Negeri Pembina Kulango — AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
+              <span class="job-side"><span class="pill aman">Selesai</span><span class="job-tgl">28 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Mati total</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Tunda menghubungi pelanggan: masih menunggu uang, sudah konfirmasi kepada Harry.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>28 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="11 ka erik redmi note 8 pro mati total proses">
+            <summary>
+              <span class="job-id">#11</span>
+              <span><span class="job-nama">KA ERIK — REDMI NOTE 8 PRO</span><span class="job-keluhan">MATI TOTAL</span></span>
+              <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">13 Jul 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>MATI TOTAL</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Evaluasi kondisi CPU/pad sebelum reball; catatan sumber menyebut perlu reball.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>13 Juli 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>28 Oktober 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="batal" data-search="10 ibu surti tk negeri pembina kulango axio my book pro k3 mati total dibatalkan">
+            <summary>
+              <span class="job-id">#10</span>
+              <span><span class="job-nama">IBU SURTI TK NEGERI PEMBINA KULANGO — AXIO MY BOOK PRO K3</span><span class="job-keluhan">MATI TOTAL</span></span>
+              <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">11 Jun 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>MATI TOTAL</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Dibatalkan: short internal CPU. Konfirmasi penyerahan/pengambilan unit; biaya belum disebutkan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>11 Juni 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>8 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="9 supriyanto lenovo z40-70 mati total proses">
+            <summary>
+              <span class="job-id">#9</span>
+              <span><span class="job-nama">SUPRIYANTO — LENOVO Z40-70</span><span class="job-keluhan">MATI TOTAL</span></span>
+              <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">15 Apr 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>MATI TOTAL</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Lanjutkan pemeriksaan gagal POST; dugaan EC belum terkonfirmasi.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>15 April 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>28 Oktober 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="batal" data-search="8 ka hendra infinix hot 30i mati total ((short vbat) dibatalkan">
+            <summary>
+              <span class="job-id">#8</span>
+              <span><span class="job-nama">ka hendra — infinix hot 30i</span><span class="job-keluhan">mati total ((short vbat)</span></span>
+              <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">20 Feb 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>mati total ((short vbat)</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Servis dibatalkan; unit sudah diambil pelanggan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>20 Februari 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>27 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="7 ibu wulan hanggi laptop acer iconia w510 katanya mati total (belum di cek) proses">
+            <summary>
+              <span class="job-id">#7</span>
+              <span><span class="job-nama">ibu Wulan Hanggi — Laptop Acer Iconia W510</span><span class="job-keluhan">katanya mati total (belum di cek)</span></span>
+              <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">8 Feb 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>katanya mati total (belum di cek)</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Verifikasi kondisi terakhir dan hasil pemasangan AXP288 sebelum tindakan berikutnya.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>8 Februari 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>28 Oktober 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="batal" data-search="6 pak jamal kune lenovo thinkpad x380 yoga troubleshooting power/charger motherboard compal storm3 la-f421p rev 1.0 dibatalkan">
+            <summary>
+              <span class="job-id">#6</span>
+              <span><span class="job-nama">Pak Jamal Kune — Lenovo ThinkPad X380 Yoga</span><span class="job-keluhan">Troubleshooting power/charger motherboard Compal STORM3 LA-F421P Rev 1.0</span></span>
+              <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">26 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Troubleshooting power/charger motherboard Compal STORM3 LA-F421P Rev 1.0</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit dibatalkan dan sudah diambil pelanggan karena kerusakan CPU. Tidak ada tagihan servis; tindak lanjut selesai.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>26 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>2 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="5 pak wawan dikbud speaker bluetooth konektor usb speaker bluetooth komplain">
+            <summary>
+              <span class="job-id">#5</span>
+              <span><span class="job-nama">Pak Wawan Dikbud — Speaker bluetooth</span><span class="job-keluhan">Konektor USB speaker bluetooth</span></span>
+              <span class="job-side"><span class="pill belum">Komplain</span><span class="job-tgl">26 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Konektor USB speaker bluetooth</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Tindak lanjut keluhan pelanggan</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>26 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>26 Oktober 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="4 ramli agus oppo a16 restart dan tombol tidak berfungsi. selesai">
+            <summary>
+              <span class="job-id">#4</span>
+              <span><span class="job-nama">Ramli Agus — Oppo A16</span><span class="job-keluhan">Restart dan tombol tidak berfungsi.</span></span>
+              <span class="job-side"><span class="pill aman">Selesai</span><span class="job-tgl">25 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Restart dan tombol tidak berfungsi.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Servis selesai, perangkat sudah diambil pelanggan. Pelanggan: Ramli Agus, Oppo A16.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>25 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>25 Oktober 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="3 ka rini asus expertbook b1402cva_bg1408cva ganti lcd; pada foto layar sisi kanan dominan hitam, pola retak dan garis-garis berwarna; sisi kiri masih menampilkan gambar. baru masuk">
+            <summary>
+              <span class="job-id">#3</span>
+              <span><span class="job-nama">ka Rini — ASUS ExpertBook B1402CVA_BG1408CVA</span><span class="job-keluhan">Ganti LCD; pada foto layar sisi kanan dominan hitam, pola retak dan garis-garis berwarna; sisi kiri masih m…</span></span>
+              <span class="job-side"><span class="pill tunggu">Baru masuk</span><span class="job-tgl">23 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Ganti LCD; pada foto layar sisi kanan dominan hitam, pola retak dan garis-garis berwarna; sisi kiri masih menampilkan gambar.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Menunggu LCD Market Comp; estimasi tiba 15 Desember 2026, bukan tenggat pasti. Saat tiba verifikasi kode panel/konektor sebelum pemasangan.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>23 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>2 Desember 2026</dd></div>
+                <div><dt>Rincian biaya</dt><dd>Ada di bagian “Perlu perhatian: Ka Rini” di atas.</dd></div>
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="berjalan" data-search="2 ibu rika wati oppo a18 cph2591 keluhan awal baterai boros/drop, mesin panas, lcd berkedip. setelah membuka kaleng area cpu/ram dan ic kecil bergeser, unit tidak dapat boot. proses">
+            <summary>
+              <span class="job-id">#2</span>
+              <span><span class="job-nama">Ibu Rika Wati — OPPO A18 CPH2591</span><span class="job-keluhan">Keluhan awal baterai boros/drop, mesin panas, LCD berkedip. Setelah membuka kaleng area CPU/RAM dan IC keci…</span></span>
+              <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">19 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Keluhan awal baterai boros/drop, mesin panas, LCD berkedip. Setelah membuka kaleng area CPU/RAM dan IC kecil bergeser, unit tidak dapat boot.</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Identifikasi IC kecil dan orientasinya; periksa pad dan sambungan sebelum pemasangan yang benar. Pulihkan boot dahulu.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>19 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>19 Oktober 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+          <details class="job-row" data-group="selesai" data-search="1 pak lam (nama kontak whatsapp) laptop lenovo — mainboard nm-e791 rev 1.0 lampu/power menyala; tidak post; layar internal dan hdmi gelap sudah diserahkan">
+            <summary>
+              <span class="job-id">#1</span>
+              <span><span class="job-nama">Pak Lam (nama kontak WhatsApp) — Laptop Lenovo — mainboard NM-E791 Rev 1.0</span><span class="job-keluhan">Lampu/power menyala; tidak POST; layar internal dan HDMI gelap</span></span>
+              <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Okt 2026</span></span>
+            </summary>
+            <div class="job-body">
+              <dl class="detail-grid">
+                <div><dt>Keluhan / pekerjaan</dt><dd>Lampu/power menyala; tidak POST; layar internal dan HDMI gelap</dd></div>
+                <div><dt>Tindak lanjut terakhir</dt><dd>Unit sudah diambil; servis sebelumnya dibatalkan. Tidak ada konfirmasi biaya atau pembayaran baru.</dd></div>
+                <div><dt>Tanggal masuk</dt><dd>19 Oktober 2026</dd></div>
+                <div><dt>Terakhir diubah</dt><dd>27 November 2026</dd></div>
+                
+              </dl>
+            </div>
+          </details>
+        </div>
+        <div class="kosong tersembunyi" id="servisKosong" style="margin-top:10px;">Tidak ketemu. Coba kata lain, atau tekan “Semua”.</div>
+      </section>
+
+      <details class="lainnya">
+        <summary>Rincian uang Ka Rini</summary>
+        <div class="tx-list" style="padding-bottom:14px;">
+          <div class="tx">
+            <div class="kiri">
+              <div class="judul">Beli LCD dari toko</div>
+              <div class="meta">2 Desember 2026 · uang keluar usaha</div>
+            </div>
+            <div class="jumlah keluar">− Rp567.400</div>
+          </div>
+          <div class="tx">
+            <div class="kiri">
+              <div class="judul">Tagihan ke Ka Rini</div>
+              <div class="meta">Belum dibayar</div>
+            </div>
+            <div class="jumlah">Rp1.500.000</div>
+          </div>
+        </div>
+      </details>
+
+      <footer>Data per 9 Desember 2026 · Uang di halaman ini hanya uang usaha Lab Ponsel, bukan uang pribadi · Catatan di bagian “Catat sesuatu” masih latihan, belum masuk data asli</footer>
+    </main>
+
+    <script>
+      (function () {
+        var cari = document.getElementById('cariServis');
+        var kosong = document.getElementById('servisKosong');
+        var kartu = Array.prototype.slice.call(document.querySelectorAll('.job-row'));
+        var filterAktif = 'berjalan';
+
+        function terapkan() {
+          var q = (cari.value || '').trim().toLowerCase();
+          var terlihat = 0;
+          kartu.forEach(function (k) {
+            var cocokCari = !q || (k.getAttribute('data-search') || '').indexOf(q) !== -1;
+            var cocokFilter = filterAktif === 'semua' || k.getAttribute('data-group') === filterAktif;
+            var tampil = cocokCari && cocokFilter;
+            k.classList.toggle('tersembunyi', !tampil);
+            if (tampil) terlihat++;
+          });
+          kosong.classList.toggle('tersembunyi', terlihat > 0);
+        }
+
+        cari.addEventListener('input', terapkan);
+        terapkan();
+        document.querySelectorAll('[data-filter]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            filterAktif = btn.getAttribute('data-filter');
+            document.querySelectorAll('[data-filter]').forEach(function (b) {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            terapkan();
+          });
+        });
+      })();
+    </script>
+        <script>
+      (function () {
+        function formatRp(n) {
+          return 'Rp' + String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        // Tombol di kartu servis tidak lagi menyalin teks atau membuka apa pun.
+        // Klik meneruskan isian ke panel operasional lewat window.__isiDariKartu
+        // (didefinisikan skrip panel di bawah): form terisi, tab berpindah,
+        // halaman bergulir ke panel. Perubahan data tetap lewat pratinjau +
+        // konfirmasi di panel itu sendiri.
+        function teruskanKePanel(bloc, cfg, pesanOk) {
+          var status = bloc.querySelector('.p-status');
+          if (typeof window.__isiDariKartu !== 'function') {
+            if (status) { status.style.color = ''; status.textContent = 'Bagian “Catat sesuatu” tidak ketemu di halaman ini.'; }
+            return;
+          }
+          var hasil = window.__isiDariKartu(cfg);
+          if (!status) return;
+          status.style.color = 'var(--accent)';
+          status.textContent = hasil === 'login'
+            ? 'Masuk dulu di bagian “Catat sesuatu” di atas — setelah masuk, isiannya langsung terisi untuk servis ini.'
+            : pesanOk;
+        }
+
+        function pasangBlokPerintah(bloc) {
+          var id = parseInt(bloc.getAttribute('data-id'), 10);
+          var nama = bloc.getAttribute('data-nama') || '';
+          var status = bloc.querySelector('.p-status');
+          bloc.querySelectorAll('[data-aksi]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var aksi = btn.getAttribute('data-aksi');
+              if (aksi === 'tiba') {
+                teruskanKePanel(bloc,
+                  { op: 'tiba', servisId: id, nama: nama, sku: btn.getAttribute('data-sku') || '' },
+                  'Isian “Barang datang” di atas sudah terisi untuk servis #' + id + ' — periksa, lalu tekan “Periksa dulu sebelum disimpan”.');
+              } else if (aksi === 'status') {
+                teruskanKePanel(bloc,
+                  { op: 'status', servisId: id, nama: nama, statusBaru: 'Selesai teknis' },
+                  'Isian “Majukan pekerjaan” di atas sudah terisi untuk servis #' + id + ' — periksa, lalu tekan “Periksa dulu sebelum disimpan”.');
+              } else if (aksi === 'wa') {
+                teruskanKePanel(bloc,
+                  { op: 'wa', servisId: id, nama: nama, teks: btn.getAttribute('data-wa') || '' },
+                  'Pesan WhatsApp untuk servis #' + id + ' tampil di atas — belum dikirim.');
+              }
+            });
+          });
+          bloc.querySelectorAll('[data-bayar]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var input = bloc.querySelector('.p-nominal');
+              var metodeEl = bloc.querySelector('.p-metode');
+              var angka = parseInt((input.value || '').replace(/[^\d]/g, ''), 10);
+              if (!angka || angka <= 0) {
+                if (status) { status.style.color = ''; status.textContent = 'Isi dulu berapa yang dibayar.'; }
+                input.focus();
+                return;
+              }
+              var jenis = btn.getAttribute('data-bayar') === 'lunas' ? 'Pelunasan' : 'DP';
+              var metode = metodeEl && metodeEl.value === 'dompet digital' ? 'Dompet Digital' : 'Tunai';
+              teruskanKePanel(bloc,
+                { op: 'bayar', servisId: id, nama: nama, jenis: jenis, nominal: angka, metode: metode },
+                'Isian “Terima pembayaran” di atas sudah terisi: ' + jenis + ' ' + formatRp(angka) + ' via ' + metode + ' untuk servis #' + id + ' — tinggal periksa di sana.');
+            });
+          });
+        }
+
+        // Blok tindakan cepat statis (kartu fokus servis #3)
+        document.querySelectorAll('[data-perintah]').forEach(pasangBlokPerintah);
+
+        // Blok tindakan cepat otomatis untuk setiap servis yang masih berjalan
+        document.querySelectorAll('.job-row[data-group="berjalan"]').forEach(function (row) {
+          var body = row.querySelector('.job-body');
+          if (!body) return;
+          var id = (row.querySelector('.job-id').textContent || '').replace('#', '').trim();
+          var nama = (row.querySelector('.job-nama').textContent || '').trim();
+          var div = document.createElement('div');
+          div.className = 'perintah';
+          div.setAttribute('data-perintah', '');
+          div.setAttribute('data-id', id);
+          div.setAttribute('data-nama', nama);
+          div.innerHTML =
+            '<div class="p-judul">Mau catat apa untuk servis ini?</div>' +
+            '<p class="p-note">Tekan tombolnya, isian di bagian “Catat sesuatu” di atas langsung terisi. Tinggal periksa lalu simpan.</p>' +
+            '<div class="p-baris">' +
+              '<button class="cmd-btn utama" type="button" data-aksi="tiba">Barang datang</button>' +
+              '<button class="cmd-btn" type="button" data-aksi="status">Majukan pekerjaan</button>' +
+              '<button class="cmd-btn" type="button" data-aksi="wa">Buat pesan WA</button>' +
+            '</div>' +
+            '<div class="p-baris">' +
+              '<label>Kalau membayar, berapa? <input class="p-nominal" type="text" inputmode="numeric" placeholder="cth. 250.000" aria-label="Nominal pembayaran servis ' + id + '" /></label>' +
+              '<select class="p-metode" aria-label="Metode pembayaran servis ' + id + '"><option value="tunai">Tunai</option><option value="dompet digital">Dompet Digital</option></select>' +
+              '<button class="cmd-btn" type="button" data-bayar="dp">Catat DP</button>' +
+              '<button class="cmd-btn" type="button" data-bayar="lunas">Catat lunas</button>' +
+            '</div>' +
+            '<div class="p-status" role="status"></div>';
+          body.appendChild(div);
+          pasangBlokPerintah(div);
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        'use strict';
+
+        /* ===== Panel operasional: login server sandbox lewat proxy same-origin =====
+           Login: POST /api/sandbox/login. Sesi dipulihkan lewat GET /api/sandbox/session.
+           Katalog: GET /api/sandbox/catalog. Pencatatan: POST /api/sandbox/preview
+           lalu POST /api/sandbox/commit. Token CSRF hanya disimpan di memori
+           halaman ini — kata sandi tidak disimpan di mana pun. */
+
+        var csrfToken = null;
+        var katalog = { servis: [], stok: [], pesanan: [] };
+        var audit = [];
+        var pratinjauAktif = null; // { judul, reqId, previewId, ringkas }
+        var upayaTerakhir = null;  // { sidik, requestId } — retry memakai request_id yang sama
+
+        function rp(n) { return 'Rp' + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+        function angka(el) {
+          var v = parseInt((el.value || '').replace(/[^\d]/g, ''), 10);
+          return isNaN(v) ? null : v;
+        }
+        function teks(v) { return v === null || v === undefined ? '' : String(v); }
+        function aman(v) { return teks(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+        function idServer(v) {
+          var n = Number(v);
+          return (v === null || v === undefined || teks(v).trim() === '' || isNaN(n)) ? v : n;
+        }
+        function labelStatusTeknis(s) {
+          return { baru_masuk: 'Baru masuk', proses: 'Sedang dikerjakan', selesai: 'Selesai' }[s] || teks(s) || '—';
+        }
+        function langkahBerikutnya(s) {
+          return { baru_masuk: 'proses', proses: 'selesai' }[s] || null;
+        }
+        function cariServis(id) { return katalog.servis.filter(function (s) { return String(s.id) === String(id); })[0]; }
+        function cariStok(key) { return katalog.stok.filter(function (s) { return String(s.key) === String(key); })[0]; }
+        function cariPesanan(key) { return katalog.pesanan.filter(function (s) { return String(s.key) === String(key); })[0]; }
+        function statusBayar(s) {
+          if (s.tagihan === null || s.tagihan === undefined) return 'Tagihan belum pasti';
+          if (s.terbayar <= 0) return 'Belum bayar';
+          if (s.terbayar < s.tagihan) return 'Sebagian (DP)';
+          return 'Lunas';
+        }
+        function sekarang() {
+          var d = new Date();
+          function p(x) { return (x < 10 ? '0' : '') + x; }
+          return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + p(d.getHours()) + '.' + p(d.getMinutes()) + ' WITA';
+        }
+        function formatTanggal(iso) {
+          if (!iso) return '—';
+          var b = iso.split('-');
+          var bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+          return parseInt(b[2], 10) + ' ' + bulan[parseInt(b[1], 10) - 1] + ' ' + b[0];
+        }
+        function hariIniIso() {
+          var d = new Date();
+          function p(x) { return (x < 10 ? '0' : '') + x; }
+          return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+        }
+        function buatRequestId() {
+          if (window.crypto && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+          return 'req-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+        }
+
+        /* ===== Panggilan API ke proxy same-origin ===== */
+        function api(path, opts) {
+          opts = opts || {};
+          var headers = { 'Content-Type': 'application/json' };
+          if (opts.csrf) headers['X-CSRF-Token'] = csrfToken || '';
+          return fetch(path, {
+            method: opts.method || 'GET',
+            credentials: 'same-origin',
+            headers: headers,
+            body: opts.body ? JSON.stringify(opts.body) : undefined
+          }).then(function (res) {
+            return res.text().then(function (t) {
+              var data = null;
+              try { data = t ? JSON.parse(t) : null; } catch (e) { data = null; }
+              return { ok: res.ok, status: res.status, data: data };
+            });
+          });
+        }
+        function kodeErrorServer(r) {
+          var d = (r && r.data) || {};
+          if (typeof d.error === 'string') return d.error;
+          if (d.error && typeof d.error === 'object') return d.error.code || d.error.message || '';
+          return d.code || '';
+        }
+        function pesanErrorServer(r, cadangan) {
+          var d = (r && r.data) || {};
+          var e = d.message || d.error;
+          if (e && typeof e === 'object') e = e.message || e.code;
+          return teks(e) || cadangan;
+        }
+        function backendBelumSiap(r) { return !!r && (r.status === 502 || r.status === 503); }
+
+        var backendStatus = document.getElementById('backendStatus');
+        function tampilBackendBelumSiap(r) {
+          var kode = kodeErrorServer(r);
+          backendStatus.textContent = 'Tempat mencatatnya sedang tidak bisa dihubungi, jadi belum bisa menyimpan apa pun. Coba lagi nanti.';
+          backendStatus.classList.add('tampil');
+        }
+        function tampilPesanBackend(teksPesan) {
+          backendStatus.textContent = teksPesan;
+          backendStatus.classList.add('tampil');
+        }
+        function sembunyiBackendStatus() {
+          backendStatus.classList.remove('tampil');
+          backendStatus.textContent = '';
+        }
+
+        /* ===== Katalog dari server ===== */
+        function normKatalog(data) {
+          var d = data || {};
+          var daftarServis = d.services || d.jobs || d.servis || [];
+          var daftarStok = d.stock || d.inventory || d.stok || [];
+          var daftarPo = d.purchase_items || d.purchase_orders || [];
+          katalog = {
+            servis: daftarServis.map(function (it) {
+              var idMentah = it.job_id !== undefined ? it.job_id : it.id;
+              var nama = it.label || it.name || it.nama ||
+                [it.customer_name || it.customer || it.pelanggan, it.device || it.perangkat || it.unit].filter(Boolean).join(' — ');
+              return {
+                id: idMentah,
+                nama: nama || ('Servis #' + idMentah),
+                pekerjaan: it.pekerjaan || it.service || it.layanan || it.issue || it.keluhan || '',
+                teknis: it.technical_status || it.status_teknis || it.status || '',
+                tagihan: it.invoice_amount !== undefined ? it.invoice_amount
+                  : (it.tagihan !== undefined ? it.tagihan
+                  : (it.bill_amount !== undefined ? it.bill_amount : null)),
+                terbayar: it.paid_amount !== undefined ? it.paid_amount : (it.terbayar || 0),
+                diambil: !!(it.handed_over !== undefined ? it.handed_over : it.diambil)
+              };
+            }),
+            stok: daftarStok.map(function (it) {
+              return {
+                key: it.stock_item_id !== undefined ? it.stock_item_id : (it.id !== undefined ? it.id : it.sku),
+                nama: it.name || it.nama || it.sku || 'Sparepart',
+                sku: it.sku || '',
+                jumlah: it.quantity !== undefined ? it.quantity
+                  : (it.qty !== undefined ? it.qty
+                  : (it.jumlah !== undefined ? it.jumlah : 0))
+              };
+            }),
+            pesanan: daftarPo.map(function (it) {
+              var key = it.purchase_order_item_id !== undefined ? it.purchase_order_item_id : it.id;
+              var nama = it.label || it.name || it.part_name || it.nama || ('Item pesanan #' + key);
+              var ekstra = [];
+              if (it.sku) ekstra.push(it.sku);
+              if (it.supplier) ekstra.push(it.supplier);
+              var jml = it.quantity !== undefined ? it.quantity : it.qty_ordered;
+              if (jml !== undefined) ekstra.push('dipesan ' + jml + ' pcs');
+              return {
+                key: key,
+                nama: nama,
+                sku: it.sku || it.part_sku || '',
+                label: nama + (ekstra.length ? ' (' + ekstra.join(' · ') + ')' : '')
+              };
+            })
+          };
+        }
+
+        function muatKatalog() {
+          return api('/api/sandbox/catalog').then(function (r) {
+            if (r.ok) {
+              sembunyiBackendStatus();
+              normKatalog(r.data);
+              isiDropdown();
+              renderKeadaan();
+              return true;
+            }
+            if (r.status === 401) { tampilLogin('Kamu sudah keluar otomatis. Masuk lagi ya.'); return false; }
+            if (backendBelumSiap(r)) { tampilBackendBelumSiap(r); return false; }
+            tampilPesanBackend('Daftar servis dan stok gagal dimuat, jadi belum bisa mencatat. Coba keluar lalu masuk lagi.');
+            return false;
+          }).catch(function () {
+            tampilPesanBackend('Koneksi terputus saat memuat daftar servis. Belum ada yang tersimpan.');
+            return false;
+          });
+        }
+
+        /* ===== Isi dropdown dari katalog server ===== */
+        function isiDropdown() {
+          document.querySelectorAll('[data-select-servis]').forEach(function (sel) {
+            var lama = sel.value;
+            sel.innerHTML = '';
+            katalog.servis.forEach(function (s) {
+              var o = document.createElement('option');
+              o.value = s.id;
+              o.textContent = '#' + s.id + ' · ' + s.nama;
+              sel.appendChild(o);
+            });
+            if (lama && cariServis(lama)) sel.value = lama;
+          });
+          document.querySelectorAll('[data-select-stok]').forEach(function (sel) {
+            var lama = sel.value;
+            sel.innerHTML = '';
+            katalog.stok.forEach(function (s) {
+              var o = document.createElement('option');
+              o.value = s.key;
+              o.textContent = s.nama + ' (stok: ' + s.jumlah + ')';
+              sel.appendChild(o);
+            });
+            if (lama && cariStok(lama)) sel.value = lama;
+          });
+          document.querySelectorAll('[data-select-po]').forEach(function (sel) {
+            var lama = sel.value;
+            sel.innerHTML = '';
+            katalog.pesanan.forEach(function (s) {
+              var o = document.createElement('option');
+              o.value = s.key;
+              o.textContent = s.label;
+              sel.appendChild(o);
+            });
+            if (lama && cariPesanan(lama)) sel.value = lama;
+          });
+          perbaruiPilihanStatus();
+        }
+
+        /* Status teknis hanya boleh maju satu langkah: baru_masuk → proses → selesai.
+           Pilihan status baru selalu mengikuti status servis terpilih dari katalog. */
+        var statusServisEl = document.getElementById('statusServis');
+        var statusBaruEl = document.getElementById('statusBaru');
+        function perbaruiPilihanStatus() {
+          var s = cariServis(statusServisEl.value);
+          statusBaruEl.innerHTML = '';
+          var berikut = s ? langkahBerikutnya(s.teknis) : null;
+          var o = document.createElement('option');
+          if (s && berikut) {
+            o.value = berikut;
+            o.textContent = labelStatusTeknis(berikut);
+            statusBaruEl.disabled = false;
+          } else if (s) {
+            o.value = '';
+            o.textContent = 'Sudah selesai';
+            statusBaruEl.disabled = true;
+          } else {
+            o.value = '';
+            o.textContent = 'Pilih servis dulu';
+            statusBaruEl.disabled = true;
+          }
+          statusBaruEl.appendChild(o);
+        }
+        statusServisEl.addEventListener('change', perbaruiPilihanStatus);
+
+        /* ===== Render keadaan (dari katalog server) + jurnal sesi ===== */
+        var elServis = document.getElementById('keadaanServis');
+        var elStok = document.getElementById('keadaanStok');
+        var elAudit = document.getElementById('auditList');
+
+        function renderKeadaan() {
+          elServis.innerHTML = '';
+          if (!katalog.servis.length) {
+            var kosongS = document.createElement('p');
+            kosongS.className = 'audit-kosong';
+            kosongS.textContent = 'Belum ada data servis.';
+            elServis.appendChild(kosongS);
+          }
+          katalog.servis.forEach(function (s) {
+            var row = document.createElement('div');
+            row.className = 'mini-row';
+            var sisa = (s.tagihan === null || s.tagihan === undefined) ? null : s.tagihan - s.terbayar;
+            row.innerHTML =
+              '<span class="mr-nama">#' + aman(s.id) + ' ' + aman(s.nama) + '</span>' +
+              '<span class="mr-nilai">' + (sisa === null ? 'Tagihan belum pasti' : 'Sisa ' + rp(sisa)) + '</span>' +
+              '<span class="mr-meta">Pekerjaan: ' + labelStatusTeknis(s.teknis) + ' · Bayar: ' + statusBayar(s) + ' · ' + (s.diambil ? 'Sudah diambil' : 'Belum diambil') + '</span>';
+            elServis.appendChild(row);
+          });
+          elStok.innerHTML = '';
+          if (!katalog.stok.length) {
+            var kosongK = document.createElement('p');
+            kosongK.className = 'audit-kosong';
+            kosongK.textContent = 'Belum ada data stok.';
+            elStok.appendChild(kosongK);
+          }
+          katalog.stok.forEach(function (s) {
+            var row = document.createElement('div');
+            row.className = 'mini-row';
+            row.innerHTML = '<span class="mr-nama">' + aman(s.nama) + '</span><span class="mr-nilai">' + aman(s.jumlah) + ' pcs</span>';
+            elStok.appendChild(row);
+          });
+        }
+
+        function renderAudit() {
+          if (!audit.length) return;
+          var lipat = document.getElementById('dataLatihan'); if (lipat) lipat.open = true;
+          elAudit.innerHTML = '';
+          audit.slice().reverse().forEach(function (a) {
+            var item = document.createElement('div');
+            item.className = 'audit-item';
+            var judul = document.createElement('div');
+            judul.className = 'a-judul';
+            judul.textContent = a.judul;
+            var ringkas = document.createElement('div');
+            ringkas.textContent = a.ringkas;
+            var meta = document.createElement('div');
+            meta.className = 'a-meta';
+            meta.appendChild(document.createTextNode('Harry · ' + a.waktu + ' · '));
+            var mono = document.createElement('span');
+            mono.className = 'mono';
+            mono.textContent = a.reqId;
+            meta.appendChild(mono);
+            meta.appendChild(document.createTextNode(' · tersimpan (latihan)'));
+            item.appendChild(judul);
+            item.appendChild(ringkas);
+            item.appendChild(meta);
+            elAudit.appendChild(item);
+          });
+        }
+
+        /* ===== Login server + pemulihan sesi ===== */
+        var formLogin = document.getElementById('formLogin');
+        var loginErr = document.getElementById('loginErr');
+        var ptIsi = document.getElementById('ptIsi');
+        var ptUser = document.getElementById('ptUser');
+        var pendingIsi = null; // prefill dari kartu servis yang menunggu login selesai
+
+        function ambilCsrf(data) {
+          if (!data) return null;
+          return data.csrf_token || data.csrfToken || data.csrf || null;
+        }
+        function tampilPanel() {
+          formLogin.classList.add('tersembunyi');
+          ptIsi.classList.remove('tersembunyi');
+          ptUser.classList.remove('tersembunyi');
+        }
+        function tampilLogin(pesan) {
+          csrfToken = null;
+          tutupPratinjau();
+          ptIsi.classList.add('tersembunyi');
+          ptUser.classList.add('tersembunyi');
+          formLogin.classList.remove('tersembunyi');
+          if (pesan) loginErr.textContent = pesan;
+        }
+        function setelahMasuk() {
+          tampilPanel();
+          return muatKatalog().then(function () {
+            if (pendingIsi) { var pIsi = pendingIsi; pendingIsi = null; terapkanIsi(pIsi); }
+          });
+        }
+
+        formLogin.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var userEl = document.getElementById('loginUser');
+          var passEl = document.getElementById('loginPass');
+          var user = userEl.value.trim();
+          var pass = passEl.value;
+          loginErr.textContent = '';
+          if (!user) { loginErr.textContent = 'Isi nama pengguna dulu.'; return; }
+          if (!pass) { loginErr.textContent = 'Isi kata sandi dulu.'; return; }
+          var btn = formLogin.querySelector('button[type="submit"]');
+          btn.disabled = true;
+          api('/api/sandbox/login', { method: 'POST', body: { username: user, password: pass } }).then(function (r) {
+            passEl.value = ''; // kata sandi tidak disimpan di mana pun
+            btn.disabled = false;
+            if (r.ok) {
+              csrfToken = ambilCsrf(r.data);
+              sembunyiBackendStatus();
+              loginErr.textContent = '';
+              document.getElementById('loginHint').classList.add('tersembunyi');
+              setelahMasuk();
+              return;
+            }
+            if (backendBelumSiap(r)) {
+              tampilBackendBelumSiap(r);
+              loginErr.textContent = 'Tempat mencatatnya sedang tidak bisa dihubungi. Coba lagi nanti.';
+              return;
+            }
+            if (r.status === 401 || r.status === 403) { loginErr.textContent = 'Nama atau kata sandi salah. Periksa lagi.'; return; }
+            if (r.status === 429) { loginErr.textContent = 'Terlalu sering mencoba masuk. Tunggu sebentar, lalu coba lagi.'; return; }
+            loginErr.textContent = 'Gagal masuk. Coba lagi.';
+          }).catch(function () {
+            passEl.value = '';
+            btn.disabled = false;
+            loginErr.textContent = 'Koneksi terputus. Coba masuk lagi.';
+          });
+        });
+
+        document.getElementById('btnKeluar').addEventListener('click', function () {
+          var selesai = function () {
+            pendingIsi = null;
+            document.getElementById('loginHint').classList.add('tersembunyi');
+            document.getElementById('waDraf').classList.remove('tampil');
+            document.getElementById('loginPass').value = '';
+            loginErr.textContent = '';
+            tampilLogin();
+          };
+          if (csrfToken) {
+            api('/api/sandbox/logout', { method: 'POST', csrf: true, body: {} }).then(selesai).catch(selesai);
+          } else {
+            selesai();
+          }
+        });
+
+        // Pulihkan sesi setelah reload: server memeriksa cookie sesi.
+        // 200 → panel tampil sebagai sudah login; 401 → tetap di form login.
+        api('/api/sandbox/session').then(function (r) {
+          if (r.ok) {
+            csrfToken = ambilCsrf(r.data);
+            setelahMasuk();
+          } else if (backendBelumSiap(r)) {
+            tampilBackendBelumSiap(r);
+          }
+        }).catch(function () { /* tetap di form login */ });
+
+        /* ===== Tab operasi ===== */
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.op-tab'));
+        tabs.forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            tabs.forEach(function (t) { t.setAttribute('aria-pressed', t === tab ? 'true' : 'false'); });
+            document.querySelectorAll('.op-form').forEach(function (f) {
+              f.classList.toggle('aktif', f.id === 'form-' + tab.getAttribute('data-op'));
+            });
+            document.getElementById('prefillNote').classList.add('tersembunyi');
+            tutupPratinjau();
+          });
+        });
+
+        /* ===== Pratinjau dari server + konfirmasi commit ===== */
+        var pv = document.getElementById('pratinjau');
+        var pvJudul = document.getElementById('pvJudul');
+        var pvReq = document.getElementById('pvReq');
+        var pvIsi = document.getElementById('pvIsi');
+        var pvErr = document.getElementById('pvErr');
+        var pvErrList = document.getElementById('pvErrList');
+        var pvWarn = document.getElementById('pvWarn');
+        var pvWarnList = document.getElementById('pvWarnList');
+        var btnKonfirmasi = document.getElementById('btnKonfirmasi');
+        var hasilOk = document.getElementById('hasilOk');
+
+        function tutupPratinjau() {
+          pv.classList.remove('tampil');
+          pratinjauAktif = null;
+        }
+        document.getElementById('btnBatalPv').addEventListener('click', tutupPratinjau);
+
+        function gambarBaris(baris) {
+          pvIsi.innerHTML = '';
+          baris.forEach(function (b) {
+            var row = document.createElement('div');
+            row.className = 'pv-row';
+            var dt = document.createElement('dt'); dt.textContent = b[0];
+            var dd = document.createElement('dd'); dd.textContent = b[1];
+            if (b[2]) dd.className = 'mono';
+            row.appendChild(dt); row.appendChild(dd);
+            pvIsi.appendChild(row);
+          });
+        }
+        function gambarPesan(el, listEl, pesan) {
+          listEl.innerHTML = '';
+          (pesan || []).forEach(function (m) {
+            var li = document.createElement('li');
+            li.textContent = m;
+            listEl.appendChild(li);
+          });
+          el.classList.toggle('tampil', !!(pesan && pesan.length));
+        }
+        function tampilErrorPratinjau(pesan, pertahankan) {
+          gambarPesan(pvErr, pvErrList, pesan);
+          if (!pertahankan) {
+            pratinjauAktif = null;
+            btnKonfirmasi.disabled = true;
+            btnKonfirmasi.textContent = 'Belum bisa disimpan — perbaiki dulu';
+          }
+        }
+
+        // Pratinjau lokal (validasi form gagal): belum ada panggilan ke server.
+        function tampilPratinjauLokal(hasil) {
+          hasilOk.classList.remove('tampil');
+          pvJudul.textContent = 'Periksa dulu — ' + hasil.judul;
+          pvReq.textContent = 'Belum tersimpan — perbaiki isian di atas dulu';
+          gambarBaris(hasil.baris);
+          tampilErrorPratinjau(hasil.error);
+          gambarPesan(pvWarn, pvWarnList, hasil.warn);
+          pv.classList.add('tampil');
+          pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Kirim pratinjau ke server. request_id dibuat sekali per isian form yang
+        // sama: kalau respons putus dan Harry menekan lagi, ID dan payload yang
+        // sama dipakai ulang — tidak ada request_id baru, tidak ada catatan ganda.
+        function kirimPratinjau(hasil) {
+          var sidik = hasil.opNama + '|' + JSON.stringify(hasil.payload);
+          var requestId;
+          if (upayaTerakhir && upayaTerakhir.sidik === sidik) {
+            requestId = upayaTerakhir.requestId;
+          } else {
+            requestId = buatRequestId();
+            upayaTerakhir = { sidik: sidik, requestId: requestId };
+          }
+          hasilOk.classList.remove('tampil');
+          pvJudul.textContent = 'Periksa dulu — ' + hasil.judul;
+          pvReq.textContent = 'Sedang memeriksa…';
+          gambarBaris(hasil.baris);
+          gambarPesan(pvErr, pvErrList, []);
+          gambarPesan(pvWarn, pvWarnList, hasil.warn);
+          btnKonfirmasi.disabled = true;
+          btnKonfirmasi.textContent = 'Tunggu sebentar…';
+          pratinjauAktif = null;
+          pv.classList.add('tampil');
+          pv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+          api('/api/sandbox/preview', {
+            method: 'POST', csrf: true,
+            body: { operation: hasil.opNama, payload: hasil.payload, request_id: requestId }
+          }).then(function (r) {
+            if (r.ok) {
+              var d = r.data || {};
+              var previewId = d.preview_id || d.previewId || d.id;
+              if (d.summary) {
+                var barisBaru = hasil.baris.slice();
+                barisBaru.push(['Ringkasan', teks(d.summary)]);
+                gambarBaris(barisBaru);
+              }
+              var peringatan = d.warnings || d.warn || [];
+              if (peringatan.length) gambarPesan(pvWarn, pvWarnList, peringatan.map(teks));
+              pvReq.textContent = 'Kalau sudah benar, tekan “Ya, simpan”.';
+              if (!previewId) {
+                tampilErrorPratinjau(['Ada gangguan, belum bisa disimpan. Belum ada yang tersimpan — coba lagi.']);
+                return;
+              }
+              pratinjauAktif = { judul: hasil.judul, reqId: requestId, previewId: previewId, ringkas: hasil.ringkas };
+              btnKonfirmasi.disabled = false;
+              btnKonfirmasi.textContent = 'Ya, simpan';
+              return;
+            }
+            if (r.status === 401) {
+              tutupPratinjau();
+              tampilLogin('Kamu sudah keluar otomatis. Masuk lagi ya.');
+              return;
+            }
+            if (backendBelumSiap(r)) tampilBackendBelumSiap(r);
+            pvReq.textContent = 'Belum tersimpan.';
+            tampilErrorPratinjau(['Belum bisa disimpan: ' + pesanErrorServer(r, 'isian belum sesuai.') + ' Perbaiki isian di atas, lalu tekan “Periksa dulu” lagi.']);
+          }).catch(function () {
+            pvReq.textContent = 'Belum tersimpan.';
+            tampilErrorPratinjau(['Koneksi terputus. Belum ada yang tersimpan — tekan “Periksa dulu” lagi.']);
+          });
+        }
+
+        btnKonfirmasi.addEventListener('click', function () {
+          if (!pratinjauAktif || !pratinjauAktif.previewId) return;
+          var p = pratinjauAktif;
+          btnKonfirmasi.disabled = true;
+          btnKonfirmasi.textContent = 'Menyimpan…';
+          api('/api/sandbox/commit', {
+            method: 'POST', csrf: true,
+            body: { preview_id: p.previewId, confirmed: true }
+          }).then(function (r) {
+            if (r.ok) {
+              var d = r.data || {};
+              var receiptId = d.receipt_id || d.receiptId || d.transaction_id || '';
+              var ringkasServer = teks(d.summary || d.message || '');
+              audit.push({
+                judul: p.judul,
+                ringkas: ringkasServer || p.ringkas,
+                reqId: p.reqId,
+                waktu: sekarang()
+              });
+              renderAudit();
+              tutupPratinjau();
+              hasilOk.innerHTML = '';
+              var okB = document.createElement('b');
+              okB.textContent = 'Sudah tersimpan (masih latihan, belum masuk data asli).';
+              hasilOk.appendChild(okB);
+              hasilOk.appendChild(document.createTextNode(' ' + (ringkasServer || p.ringkas) + ' '));
+              var okId = document.createElement('span');
+              okId.style.cssText = 'font-family:var(--mono); font-size:12.5px;';
+              okId.textContent = '(' + p.reqId + (receiptId ? ' · receipt ' + receiptId : '') + ')';
+              hasilOk.appendChild(okId);
+              hasilOk.classList.add('tampil');
+              hasilOk.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              muatKatalog(); // keadaan terbaru selalu dari server, bukan tebakan lokal
+              return;
+            }
+            if (r.status === 401) {
+              tutupPratinjau();
+              tampilLogin('Kamu sudah keluar otomatis. Masuk lagi ya.');
+              return;
+            }
+            if (backendBelumSiap(r)) tampilBackendBelumSiap(r);
+            btnKonfirmasi.disabled = false;
+            btnKonfirmasi.textContent = 'Coba simpan lagi';
+            tampilErrorPratinjau(['Belum tersimpan: ' + pesanErrorServer(r, 'ada gangguan.') + ' Tekan “Coba simpan lagi”.'], true);
+          }).catch(function () {
+            btnKonfirmasi.disabled = false;
+            btnKonfirmasi.textContent = 'Coba simpan lagi';
+            tampilErrorPratinjau(['Koneksi terputus, belum jelas sudah tersimpan atau belum. Tekan “Coba simpan lagi” — tidak akan tersimpan dua kali.'], true);
+          });
+        });
+
+        /* ===== Isi form dari tombol tindakan cepat di kartu servis ===== */
+        function tampilCatatanIsi(teksPesan) {
+          var note = document.getElementById('prefillNote');
+          note.textContent = teksPesan;
+          note.classList.remove('tersembunyi');
+        }
+
+        function terapkanIsi(cfg) {
+          if (cfg.op === 'wa') {
+            var teksWa = cfg.teks || ('Halo, kami dari Lab Ponsel. Mengabari perkembangan servis #' + cfg.servisId + ' (' + cfg.nama + '): pengerjaan servis Anda sedang berjalan, dan kami akan kabari lagi begitu ada perkembangan. Terima kasih.');
+            document.getElementById('waDrafTeks').textContent = teksWa;
+            document.getElementById('waDraf').classList.add('tampil');
+            tampilCatatanIsi('Pesan WhatsApp untuk servis #' + cfg.servisId + ' tampil di panel ini — baru draf, belum dikirim ke pelanggan.');
+          } else {
+            var tab = document.querySelector('.op-tab[data-op="' + cfg.op + '"]');
+            if (tab) tab.click();
+            if (cfg.op === 'bayar') {
+              var jenisServer = cfg.jenis === 'Pelunasan' ? 'lunas' : 'DP';
+              var metodeServer = cfg.metode === 'Dompet Digital' ? 'DD' : 'Tunai';
+              document.getElementById('bayarServis').value = String(cfg.servisId);
+              document.getElementById('bayarJenis').value = jenisServer;
+              document.getElementById('bayarNominal').value = String(cfg.nominal);
+              document.getElementById('bayarMetode').value = metodeServer;
+              tampilCatatanIsi('Sudah terisi untuk servis #' + cfg.servisId + ': ' + cfg.jenis + ' ' + rp(cfg.nominal) + ' via ' + cfg.metode + '. Isi catatan singkatnya, lalu tekan “Periksa dulu sebelum disimpan”.');
+            } else if (cfg.op === 'status') {
+              document.getElementById('statusServis').value = String(cfg.servisId);
+              perbaruiPilihanStatus();
+              var sNow = cariServis(cfg.servisId);
+              var langkah = sNow ? langkahBerikutnya(sNow.teknis) : null;
+              tampilCatatanIsi(langkah
+                ? 'Sudah terisi untuk servis #' + cfg.servisId + ': pekerjaan maju dari “' + labelStatusTeknis(sNow.teknis) + '” ke “' + labelStatusTeknis(langkah) + '”. Isi catatan singkatnya, lalu tekan “Periksa dulu sebelum disimpan”.'
+                : 'Servis #' + cfg.servisId + ' pekerjaannya sudah di tahap terakhir, tidak bisa dimajukan lagi.');
+            } else if (cfg.op === 'tiba') {
+              var cocok = null;
+              if (cfg.sku) {
+                cocok = katalog.pesanan.filter(function (po) { return po.sku && po.sku === cfg.sku; })[0] || null;
+              }
+              if (cocok) document.getElementById('tibaItem').value = String(cocok.key);
+              if (!document.getElementById('tibaJumlah').value) document.getElementById('tibaJumlah').value = '1';
+              tampilCatatanIsi(cocok
+                ? 'Sudah terisi untuk servis #' + cfg.servisId + ' — barang pesanannya sudah dipilih. Periksa jumlahnya, isi catatan singkat, lalu tekan “Periksa dulu sebelum disimpan”.'
+                : 'Pilih barang pesanannya, periksa jumlahnya, isi catatan singkat, lalu tekan “Periksa dulu sebelum disimpan”.');
+            }
+          }
+          document.getElementById('panelTulis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        document.getElementById('btnTutupWa').addEventListener('click', function () {
+          document.getElementById('waDraf').classList.remove('tampil');
+        });
+
+        // Dipanggil skrip tombol kartu servis. Kalau panel masih terkunci
+        // (belum login), jangan gagal diam-diam: simpan prefill-nya, gulir ke
+        // form masuk, dan tampilkan petunjuk di sana; prefill diterapkan
+        // otomatis begitu login server berhasil dan katalog termuat.
+        window.__isiDariKartu = function (cfg) {
+          if (ptIsi.classList.contains('tersembunyi')) {
+            pendingIsi = cfg;
+            var hint = document.getElementById('loginHint');
+            hint.textContent = 'Untuk servis #' + cfg.servisId + ' (' + cfg.nama + '): masuk dulu di sini, setelah itu isiannya langsung terisi.';
+            hint.classList.remove('tersembunyi');
+            document.getElementById('panelTulis').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('loginUser').focus({ preventScroll: true });
+            return 'login';
+          }
+          terapkanIsi(cfg);
+          return 'ok';
+        };
+
+        /* ===== Pembangun payload per operasi (kontrak server) ===== */
+        function cekAlasan(el, error) {
+          var v = el.value.trim();
+          if (!v) error.push('Catatan singkat wajib diisi.');
+          else if (v.length > 500) error.push('Catatan singkat terlalu panjang, maksimal 500 huruf.');
+          return v;
+        }
+
+        function pvBayar() {
+          var s = cariServis(document.getElementById('bayarServis').value);
+          var intent = document.getElementById('bayarJenis').value; // 'DP' | 'lunas'
+          var nominal = angka(document.getElementById('bayarNominal'));
+          var metode = document.getElementById('bayarMetode').value; // 'Tunai' | 'DD'
+          var tanggal = document.getElementById('bayarTanggal').value;
+          var alasan = document.getElementById('bayarAlasan').value.trim();
+          var error = [], warn = [];
+          if (!s) error.push('Pilih dulu servisnya.');
+          if (nominal === null || nominal <= 0) error.push('Isi berapa rupiah yang diterima.');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggal)) error.push('Isi tanggal diterima.');
+          else if (tanggal > hariIniIso()) error.push('Tanggalnya tidak boleh tanggal yang belum lewat.');
+          cekAlasan(document.getElementById('bayarAlasan'), error);
+          if (s && s.tagihan !== null && s.tagihan !== undefined && nominal !== null && nominal > 0) {
+            var sisa = s.tagihan - s.terbayar;
+            if (nominal > sisa) warn.push('Jumlah ini lebih besar dari sisa tagihan (' + rp(sisa) + '). Periksa lagi, jangan sampai kelebihan.');
+            if (intent === 'DP' && nominal === sisa) warn.push('Jumlah ini pas menutup sisa tagihan — setelah disimpan, jadi Lunas.');
+          }
+          var baris = [
+            ['Servis', s ? '#' + s.id + ' · ' + s.nama : '—'],
+            ['Pekerjaan', s ? (s.pekerjaan || '—') : '—'],
+            ['Tagihan', !s || s.tagihan === null || s.tagihan === undefined ? 'Belum pasti' : rp(s.tagihan), true],
+            ['Sudah terbayar', s ? rp(s.terbayar) : '—', true],
+            ['Pembayaran ini', (nominal === null ? '—' : rp(nominal)) + ' · ' + (intent === 'lunas' ? 'Lunas' : 'DP') + ' · ' + metode, true],
+            ['Tanggal', formatTanggal(tanggal)],
+            ['Catatan', alasan || '—']
+          ];
+          return {
+            judul: 'Terima pembayaran', baris: baris, error: error, warn: warn,
+            opNama: 'payment',
+            payload: s ? { job_id: idServer(s.id), intent: intent, amount: nominal, method: metode, date: tanggal, reason: alasan } : null,
+            ringkas: 'Pembayaran ' + (intent === 'lunas' ? 'lunas' : 'DP') + ' ' + (nominal === null ? '' : rp(nominal)) + ' via ' + metode + ' untuk servis #' + (s ? s.id : '—') + (s ? ' (' + s.nama + ')' : '') + ' sudah tersimpan.'
+          };
+        }
+
+        function pvStatus() {
+          var s = cariServis(statusServisEl.value);
+          var target = statusBaruEl.value;
+          var alasan = document.getElementById('statusAlasan').value.trim();
+          var error = [], warn = [];
+          if (!s) error.push('Pilih dulu servisnya.');
+          if (s && !target) error.push('Servis #' + s.id + ' sudah selesai, tidak bisa dimajukan lagi.');
+          if (s && target && target !== langkahBerikutnya(s.teknis)) error.push('Pekerjaan hanya bisa maju satu tahap.');
+          cekAlasan(document.getElementById('statusAlasan'), error);
+          if (s && target) warn.push('Ini hanya memajukan pekerjaan. Pembayaran (' + statusBayar(s) + ') dan pengambilan tidak ikut berubah.');
+          var baris = [
+            ['Servis', s ? '#' + s.id + ' · ' + s.nama : '—'],
+            ['Tahap sekarang', s ? labelStatusTeknis(s.teknis) : '—'],
+            ['Jadi tahap', target ? labelStatusTeknis(target) : '—'],
+            ['Pembayaran', s ? statusBayar(s) : '—'],
+            ['Pengambilan', s ? (s.diambil ? 'Sudah diambil' : 'Belum diambil') : '—'],
+            ['Catatan', alasan || '—']
+          ];
+          return {
+            judul: 'Majukan pekerjaan', baris: baris, error: error, warn: warn,
+            opNama: 'advance_service',
+            payload: s ? { job_id: idServer(s.id), to_status: target, reason: alasan } : null,
+            ringkas: 'Pekerjaan servis #' + (s ? s.id : '—') + ': ' + (s ? labelStatusTeknis(s.teknis) : '—') + ' → ' + labelStatusTeknis(target) + ' sudah tersimpan.'
+          };
+        }
+
+        function pvSerah() {
+          var s = cariServis(document.getElementById('serahServis').value);
+          var alasan = document.getElementById('serahAlasan').value.trim();
+          var error = [], warn = [];
+          if (!s) error.push('Pilih dulu servisnya.');
+          cekAlasan(document.getElementById('serahAlasan'), error);
+          if (s && s.tagihan !== null && s.tagihan !== undefined && s.terbayar < s.tagihan) warn.push('Tagihan belum lunas — sisa ' + rp(s.tagihan - s.terbayar) + ' tetap jadi utang pelanggan walaupun unit sudah diambil.');
+          var baris = [
+            ['Servis', s ? '#' + s.id + ' · ' + s.nama : '—'],
+            ['Tahap pekerjaan', s ? labelStatusTeknis(s.teknis) : '—'],
+            ['Pembayaran', s ? statusBayar(s) + (s.tagihan === null || s.tagihan === undefined ? '' : ' · sisa ' + rp(s.tagihan - s.terbayar)) : '—'],
+            ['Catatan', alasan || '—']
+          ];
+          return {
+            judul: 'Unit diambil pelanggan', baris: baris, error: error, warn: warn,
+            opNama: 'handover',
+            payload: s ? { job_id: idServer(s.id), reason: alasan } : null,
+            ringkas: 'Unit servis #' + (s ? s.id : '—') + (s ? ' (' + s.nama + ')' : '') + ' sudah diambil pelanggan. Pembayaran tidak berubah.'
+          };
+        }
+
+        function pvTiba() {
+          var item = cariPesanan(document.getElementById('tibaItem').value);
+          var jumlah = angka(document.getElementById('tibaJumlah'));
+          var alasan = document.getElementById('tibaAlasan').value.trim();
+          var error = [];
+          if (!item) error.push('Pilih dulu barang pesanannya.');
+          if (jumlah === null || jumlah <= 0) error.push('Isi berapa barang yang datang.');
+          cekAlasan(document.getElementById('tibaAlasan'), error);
+          var baris = [
+            ['Barang pesanan', item ? item.label : '—'],
+            ['Yang datang', (jumlah === null ? '—' : jumlah + ' pcs'), true],
+            ['Catatan', alasan || '—']
+          ];
+          return {
+            judul: 'Barang datang', baris: baris, error: error, warn: [],
+            opNama: 'receive_part',
+            payload: item ? { purchase_order_item_id: idServer(item.key), quantity: jumlah, reason: alasan } : null,
+            ringkas: (item ? item.nama : 'Barang') + ' datang ' + (jumlah || 0) + ' pcs sudah tersimpan. Belum terpasang.'
+          };
+        }
+
+        function pvPakai() {
+          var item = cariStok(document.getElementById('pakaiSku').value);
+          var s = cariServis(document.getElementById('pakaiServis').value);
+          var jumlah = angka(document.getElementById('pakaiJumlah'));
+          var alasan = document.getElementById('pakaiAlasan').value.trim();
+          var error = [];
+          if (!item) error.push('Pilih dulu barangnya.');
+          if (!s) error.push('Pilih dulu servisnya.');
+          if (jumlah === null || jumlah <= 0) error.push('Isi berapa barang yang dipakai.');
+          else if (item && jumlah > item.jumlah) error.push('Stok ' + item.nama + ' hanya ' + item.jumlah + ', tidak cukup untuk memakai ' + jumlah + '.');
+          cekAlasan(document.getElementById('pakaiAlasan'), error);
+          var baris = [
+            ['Sparepart', item ? item.nama : '—'],
+            ['Stok tercatat', item ? item.jumlah + ' pcs' : '—', true],
+            ['Dipakai untuk', s ? 'Servis #' + s.id + ' · ' + s.nama : '—'],
+            ['Jumlah dipakai', (jumlah === null ? '—' : jumlah + ' pcs'), true],
+            ['Catatan', alasan || '—']
+          ];
+          return {
+            judul: 'Pakai barang', baris: baris, error: error, warn: [],
+            opNama: 'use_part',
+            payload: (item && s) ? { stock_item_id: idServer(item.key), job_id: idServer(s.id), quantity: jumlah, reason: alasan } : null,
+            ringkas: (item ? item.nama : 'Barang') + ' dipakai ' + (jumlah || 0) + ' pcs untuk servis #' + (s ? s.id : '—') + ' sudah tersimpan.'
+          };
+        }
+
+        function pvOpname() {
+          var item = cariStok(document.getElementById('opnameSku').value);
+          var fisik = angka(document.getElementById('opnameFisik'));
+          var alasan = document.getElementById('opnameAlasan').value.trim();
+          var error = [], warn = [];
+          if (!item) error.push('Pilih dulu barangnya.');
+          if (fisik === null || fisik < 0) error.push('Isi ada berapa barang di rak (boleh 0).');
+          cekAlasan(document.getElementById('opnameAlasan'), error);
+          var selisih = (item && fisik !== null) ? fisik - item.jumlah : null;
+          if (selisih === 0) warn.push('Jumlah di rak sama dengan catatan — tidak ada selisih.');
+          var baris = [
+            ['Sparepart', item ? item.nama : '—'],
+            ['Stok tercatat', item ? item.jumlah + ' pcs' : '—', true],
+            ['Di rak ada', (fisik === null ? '—' : fisik + ' pcs'), true],
+            ['Selisih', selisih === null ? '—' : (selisih > 0 ? '+' + selisih : '' + selisih) + ' pcs', true],
+            ['Catatan', alasan || '—'],
+            ['Harga beli', 'Tidak berubah']
+          ];
+          return {
+            judul: 'Hitung stok', baris: baris, error: error, warn: warn,
+            opNama: 'stocktake',
+            payload: item ? { stock_item_id: idServer(item.key), physical_count: fisik, reason: alasan } : null,
+            ringkas: 'Hitung stok ' + (item ? item.nama : 'barang') + ': tercatat ' + (item ? item.jumlah : '—') + ' pcs, fisik ' + (fisik === null ? '—' : fisik + ' pcs') + ', selisih ' + (selisih === null ? '—' : selisih + ' pcs') + ' sudah tersimpan.'
+          };
+        }
+
+        var pembuat = { bayar: pvBayar, status: pvStatus, serah: pvSerah, tiba: pvTiba, pakai: pvPakai, opname: pvOpname };
+        Object.keys(pembuat).forEach(function (op) {
+          document.getElementById('form-' + op).addEventListener('submit', function (e) {
+            e.preventDefault();
+            var hasil = pembuat[op]();
+            if (hasil.error.length || !hasil.payload) tampilPratinjauLokal(hasil);
+            else kirimPratinjau(hasil);
+          });
+        });
+
+        var bayarTanggalEl = document.getElementById('bayarTanggal');
+        bayarTanggalEl.max = hariIniIso();
+        bayarTanggalEl.value = hariIniIso();
+
+        renderKeadaan();
+      })();
+    </script>
+    <script>
+      (function () {
+        function rapikan(el) {
+          var angkaSaja = (el.value || '').replace(/[^\d]/g, '');
+          el.value = angkaSaja ? angkaSaja.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+        }
+        document.addEventListener('input', function (e) {
+          if (e.target && (e.target.id === 'bayarNominal' || (e.target.classList && e.target.classList.contains('p-nominal')))) rapikan(e.target);
+        });
+      })();
+    </script>
+  </body>
+</html>
