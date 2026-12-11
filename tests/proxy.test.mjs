@@ -44,7 +44,7 @@ test('all allowlisted actions preserve raw body CSRF and safe session cookies', 
   });
   await new Promise(resolve=>upstream.listen(0,'127.0.0.1',resolve));
   try{
-    const proxy=createProxy({env:{LAB_SANDBOX_BRIDGE_KEY:'a'.repeat(64)},send:(opts,cb)=>https.request({...opts,port:upstream.address().port,ca,lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb)});
+    const proxy=createProxy({env:{LAB_SANDBOX_BRIDGE_KEY:'a'.repeat(64)},send:(opts,cb)=>https.request({...opts,port:upstream.address().port,family:4,ca,lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb)});
     for(const action of ['login','preview','commit','logout']){
       const raw='{ "raw": 1, "raw": 2 }';
       const response=await proxy(new Request(`https://labponsel.vercel.app/api/sandbox/${action}`,{method:'POST',headers:{origin:'https://labponsel.vercel.app','content-type':'application/json','x-csrf-token':'tokenCSRF','cookie':'other=private; lp_dashboard_session=opaque','authorization':'Bearer should-not-forward','x-lab-sandbox-bridge':'forged'},body:raw}));
@@ -80,7 +80,7 @@ test('upstream failures redirects malformed data and unsafe cookies fail closed'
     res.end(mode==='bad-json'?'not JSON':mode==='huge'?'x'.repeat(1048577):'{}');
   });
   await new Promise(resolve=>upstream.listen(0,'127.0.0.1',resolve));
-  const send=(opts,cb)=>https.request({...opts,port:upstream.address().port,ca,lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb);
+  const send=(opts,cb)=>https.request({...opts,port:upstream.address().port,family:4,ca,lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb);
   const env={LAB_SANDBOX_BRIDGE_KEY:'a'.repeat(64)};
   const make=()=>new Request('https://labponsel.vercel.app/api/sandbox/session');
   try{
@@ -90,9 +90,9 @@ test('upstream failures redirects malformed data and unsafe cookies fail closed'
       assert.deepEqual(await response.json(),{error:'sandbox_upstream_unavailable'});
     }
     mode='ok';
-    const untrusted=createProxy({env,send:(opts,cb)=>https.request({...opts,port:upstream.address().port,lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb)});
+    const untrusted=createProxy({env,send:(opts,cb)=>https.request({...opts,port:upstream.address().port,family:4,lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb)});
     assert.equal((await untrusted(make())).status,502,'untrusted self signed must not pass');
-    const wrongName=createProxy({env,send:(opts,cb)=>https.request({...opts,port:upstream.address().port,ca,servername:'wrong.example',lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb)});
+    const wrongName=createProxy({env,send:(opts,cb)=>https.request({...opts,port:upstream.address().port,family:4,ca,servername:'wrong.example',lookup:(_h,_o,cb)=>cb(null,'127.0.0.1',4)},cb)});
     assert.equal((await wrongName(make())).status,502,'wrong certificate name must not pass');
   }finally{await new Promise(resolve=>upstream.close(resolve));fs.rmSync(dir,{recursive:true,force:true});}
 });
@@ -130,7 +130,7 @@ test('same-origin session forwarding preserves TLS and no-store', async () => {
   });
   await new Promise(resolve=>upstream.listen(0,'127.0.0.1',resolve));
   try {
-    const send=(options, cb)=>https.request({...options,port:upstream.address().port,ca,lookup:(_host,_opts,cb)=>cb(null,'127.0.0.1',4)},cb);
+    const send=(options, cb)=>https.request({...options,port:upstream.address().port,family:4,ca,lookup:(_host,_opts,cb)=>cb(null,'127.0.0.1',4)},cb);
     const proxy=createProxy({env:{LAB_SANDBOX_BRIDGE_KEY:'a'.repeat(64)},send});
     const response=await proxy(new Request('https://labponsel.vercel.app/api/sandbox/session',{headers:{cookie:'unrelated=secret; lp_dashboard_session=abc','sec-fetch-site':'same-origin'}}));
     assert.equal(response.status,401);
