@@ -6,6 +6,8 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Dashboard Admin Lab Ponsel</title>
+    <meta name="description" content="Dashboard admin Lab Ponsel: servis berjalan, uang usaha, dan pencatatan harian Harry." />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <script id="hatch-space-target">
       (() => {
         const params = new URLSearchParams(location.hash.slice(1));
@@ -25,49 +27,65 @@
         }
       })();
     </script>
+    <link rel="preconnect" href="https://api.fontshare.com" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet" />
     <style>
+      /* Hallmark · redesign: restyle · scope: app · theme: Coral (dealt 1/3) · genre: modern-minimal · job: catat servis dan pembayaran harian · audience: Harry · tone: utilitarian */
+      /* Hallmark · answered F7 · resep kotak sama pada kontrol isian dan kartu daftar memang disengaja supaya Harry cepat mengenali tempat mengetik dan baris servis */
+      /* Hallmark · pre-emit critique: P4 H5 E4 S4 R5 V3 · weakest: V, struktur sederhana Harry dipertahankan apa adanya; sistem Coral yang membedakan tampilannya */
       :root {
-        --bg: #eef2f4;
-        --surface: #ffffff;
-        --surface-2: #e3eaed;
-        --ink: #15222b;
-        --ink-2: #55636d;
-        --line: #d3dde1;
-        --accent: #0b6e5d;
-        --accent-soft: #dcefe9;
-        --amber: #b45309;
-        --amber-soft: #fbeed3;
-        --red: #b3261e;
-        --red-soft: #fbe3e1;
-        --green: #15803d;
-        --green-soft: #dcf2e3;
-        --mono: "IBM Plex Mono", ui-monospace, monospace;
-        --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --bg: oklch(94.3% 0.008 64);
+        --surface: oklch(98.8% 0.0045 80);
+        --surface-2: oklch(94.5% 0.007 55);
+        --ink: oklch(21% 0.012 38);
+        --ink-2: oklch(42% 0.013 45);
+        --line: oklch(84% 0.01 55);
+        --accent: oklch(50% 0.16 29);
+        --accent-soft: oklch(93% 0.03 40);
+        --on-accent: oklch(98.8% 0.0045 80);
+        --board: oklch(22% 0.011 40);
+        --board-type: oklch(96.5% 0.006 70);
+        --focus: oklch(54% 0.17 30);
+        --amber: oklch(47% 0.11 62);
+        --amber-soft: oklch(93% 0.045 78);
+        --red: oklch(47% 0.16 27);
+        --red-soft: oklch(93% 0.035 30);
+        --green: oklch(45% 0.11 150);
+        --green-soft: oklch(93% 0.04 150);
+        --shadow-stock: inset 0 1px 0 oklch(100% 0.005 80 / 0.9), 6px 5px 10px -6px oklch(32% 0.03 50 / 0.3);
+        --shadow-lift: inset 0 1px 0 oklch(100% 0.005 80 / 0.9), 12px 10px 18px -8px oklch(32% 0.03 50 / 0.3);
+        --mono: "Geist Mono", ui-monospace, monospace;
+        --sans: "General Sans", ui-sans-serif, system-ui, sans-serif;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0d141a;
-          --surface: #16212a;
-          --surface-2: #1e2c37;
-          --ink: #e8eff3;
-          --ink-2: #a3b2bc;
-          --line: #2b3c48;
-          --accent: #3ec9ae;
-          --accent-soft: #14332c;
-          --amber: #f5b04c;
-          --amber-soft: #3a2c10;
-          --red: #ff8a80;
-          --red-soft: #3d1d1a;
-          --green: #4ade80;
-          --green-soft: #14301f;
+          --bg: oklch(20% 0.011 40);
+          --surface: oklch(26% 0.012 40);
+          --surface-2: oklch(31% 0.012 42);
+          --ink: oklch(94% 0.008 70);
+          --ink-2: oklch(76% 0.01 60);
+          --line: oklch(38% 0.012 45);
+          --accent: oklch(76% 0.12 32);
+          --accent-soft: oklch(32% 0.05 32);
+          --on-accent: oklch(22% 0.02 35);
+          --board: oklch(90% 0.01 65);
+          --board-type: oklch(22% 0.011 40);
+          --focus: oklch(76% 0.13 32);
+          --amber: oklch(80% 0.11 75);
+          --amber-soft: oklch(33% 0.05 65);
+          --red: oklch(78% 0.12 28);
+          --red-soft: oklch(33% 0.06 28);
+          --green: oklch(78% 0.11 150);
+          --green-soft: oklch(32% 0.05 150);
+          --shadow-stock: 6px 5px 10px -6px oklch(7% 0.01 40 / 0.55);
+          --shadow-lift: 12px 10px 18px -8px oklch(7% 0.01 40 / 0.6);
         }
       }
       * { box-sizing: border-box; }
-      html, body { margin: 0; padding: 0; }
+      html, body { margin: 0; padding: 0; overflow-x: clip; }
       body {
         font-family: var(--sans);
         background: var(--bg);
@@ -78,6 +96,10 @@
       }
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
       a { color: var(--accent); }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      }
 
       /* ---------- App layout ---------- */
       .app { max-width: 1120px; margin: 0 auto; padding: 20px 16px 48px; }
@@ -85,11 +107,11 @@
       html[data-hatch-view="widget"] .widget { display: flex; }
       .widget { display: none; }
 
-      .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
+      .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 20px; margin-bottom: 16px; }
       .page-head h1 { font-size: 26px; line-height: 1.2; margin: 0; font-weight: 800; letter-spacing: -0.01em; }
       .page-head .sub { color: var(--ink-2); margin: 4px 0 0; font-size: 14px; max-width: 560px; }
       .snapshot {
-        font-family: var(--mono); font-size: 12px; color: var(--ink-2);
+        border-style: dashed; font-family: var(--sans); font-size: 12px; color: var(--ink-2);
         border: 1px solid var(--line); background: var(--surface);
         padding: 8px 12px; border-radius: 10px; white-space: nowrap;
       }
@@ -97,18 +119,18 @@
 
       /* ---------- Saldo band ---------- */
       .saldo-band {
-        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
-        padding: 20px; display: grid; gap: 18px;
+        color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 20px; display: grid; gap: 16px;
         grid-template-columns: 1.2fr 2fr;
       }
       @media (max-width: 720px) { .saldo-band { grid-template-columns: 1fr; } }
       .saldo-total .label { font-size: 13px; color: var(--ink-2); font-weight: 600; }
-      .saldo-total .amount { font-family: var(--mono); font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px; }
-      .saldo-total .note { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
-      .akun-list { display: grid; gap: 10px; align-content: start; }
+      .saldo-total .amount { font-family: var(--mono); font-size: 38px; line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; margin-top: 0px; }
+      .saldo-total .note { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+      .akun-list { display: grid; gap: 8px; align-content: start; }
       .akun {
-        display: flex; align-items: center; justify-content: space-between; gap: 14px;
-        background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        background: var(--surface-2); border-radius: 12px; padding: 12px 16px;
       }
       .akun .nama { font-weight: 600; font-size: 14px; }
       .akun .ket { font-size: 12.5px; color: var(--ink-2); }
@@ -120,10 +142,10 @@
       /* ---------- Stat strip ---------- */
       .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
       @media (max-width: 720px) { .stats { grid-template-columns: 1fr; } }
-      .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+      .stat { background: var(--surface-2); border: none; border-radius: 8px; padding: 16px 16px; }
       .stat .k { font-size: 13px; color: var(--ink-2); font-weight: 600; display: flex; align-items: center; gap: 8px; }
-      .stat .v { font-family: var(--mono); font-size: 24px; font-weight: 600; margin-top: 4px; }
-      .stat .d { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+      .stat .v { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 24px; font-weight: 600; margin-top: 4px; }
+      .stat .d { font-size: 13px; color: var(--ink-2); margin-top: 0px; }
       .dot { width: 9px; height: 9px; border-radius: 99px; flex: none; }
       .dot.amber { background: var(--amber); }
       .dot.red { background: var(--red); }
@@ -131,20 +153,20 @@
 
       /* ---------- Sections ---------- */
       section.blok { margin-top: 28px; }
-      .blok-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+      .blok-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
       .blok-head h2 { font-size: 19px; margin: 0; font-weight: 700; }
-      .blok-head p { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; }
+      .blok-head p { margin: 0px 0 0; color: var(--ink-2); font-size: 13.5px; }
       .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
       .search {
         font: inherit; font-size: 14px; color: var(--ink);
-        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
         padding: 8px 12px; min-width: 210px;
       }
       .search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
       .chip {
         font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
         border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
-        border-radius: 99px; padding: 6px 14px;
+        border-radius: 99px; padding: 8px 16px;
       }
       .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 
@@ -155,29 +177,29 @@
       .servis {
         background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
       }
-      .servis-main { padding: 18px 20px; }
+      .servis-main { padding: 16px 20px; }
       .servis-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
       .servis-id { font-family: var(--mono); font-size: 13px; color: var(--ink-2); font-weight: 600; }
-      .pill { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+      .pill { font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
       .pill.tunggu { background: var(--amber-soft); color: var(--amber); }
       .pill.belum { background: var(--red-soft); color: var(--red); }
       .pill.aman { background: var(--green-soft); color: var(--green); }
-      .servis h3 { margin: 10px 0 2px; font-size: 19px; font-weight: 700; }
+      .servis h3 { margin: 8px 0 0px; font-size: 19px; font-weight: 700; }
       .servis .layanan { color: var(--ink-2); font-size: 14px; margin: 0; }
       .alur { display: flex; flex-wrap: wrap; gap: 0; margin: 16px 0 4px; }
-      .alur .langkah { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+      .alur .langkah { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
       .alur .langkah .titik { width: 22px; height: 22px; border-radius: 99px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 11px; background: var(--surface); color: var(--ink-2); flex: none; }
       .alur .langkah.aktif { color: var(--amber); }
       .alur .langkah.aktif .titik { border-color: var(--amber); color: var(--amber); background: var(--amber-soft); }
       .alur .langkah.selesai { color: var(--accent); }
-      .alur .langkah.selesai .titik { border-color: var(--accent); color: #fff; background: var(--accent); }
-      .alur .garis { width: 22px; height: 2px; background: var(--line); margin: 0 7px; align-self: center; flex: none; }
+      .alur .langkah.selesai .titik { border-color: var(--accent); color: var(--on-accent); background: var(--accent); }
+      .alur .garis { width: 22px; height: 2px; background: var(--line); margin: 0 8px; align-self: center; flex: none; }
       @media (max-width: 560px) { .alur .garis { width: 10px; margin: 0 4px; } .alur .langkah { font-size: 11.5px; } }
-      .tiga-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+      .tiga-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
       @media (max-width: 560px) { .tiga-status { grid-template-columns: 1fr; } }
-      .ts { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+      .ts { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
       .ts .k { font-size: 12px; color: var(--ink-2); font-weight: 600; }
-      .ts .v { font-weight: 700; font-size: 14px; margin-top: 2px; display: flex; align-items: center; gap: 7px; }
+      .ts .v { font-weight: 700; font-size: 14px; margin-top: 0px; display: flex; align-items: center; gap: 8px; }
       details.servis-detail { border-top: 1px solid var(--line); }
       details.servis-detail summary {
         cursor: pointer; padding: 12px 20px; font-weight: 600; font-size: 14px; color: var(--accent);
@@ -186,20 +208,20 @@
       details.servis-detail summary::-webkit-details-marker { display: none; }
       details.servis-detail summary::after { content: "▾"; margin-left: auto; color: var(--ink-2); }
       details.servis-detail[open ] summary::after { content: "▴"; }
-      .detail-body { padding: 4px 20px 18px; }
-      .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 22px; }
+      .detail-body { padding: 4px 20px 16px; }
+      .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 24px; }
       @media (max-width: 560px) { .detail-grid { grid-template-columns: 1fr; } }
       .detail-grid dt { font-size: 12px; color: var(--ink-2); font-weight: 600; }
-      .detail-grid dd { margin: 1px 0 0; font-size: 14px; font-weight: 600; }
+      .detail-grid dd { margin: 0px 0 0; font-size: 14px; font-weight: 600; }
       .detail-grid dd.mono { font-family: var(--mono); font-weight: 600; }
       .peringatan {
-        margin-top: 14px; background: var(--amber-soft); border-radius: 12px; padding: 12px 14px;
+        margin-top: 16px; background: var(--amber-soft); border-radius: 12px; padding: 12px 16px;
         font-size: 13.5px; color: var(--ink);
       }
       .peringatan b { color: var(--amber); }
       .kosong {
         background: var(--surface); border: 1px dashed var(--line); border-radius: 16px;
-        padding: 22px; color: var(--ink-2); font-size: 14px; text-align: center;
+        padding: 24px; color: var(--ink-2); font-size: 14px; text-align: center;
       }
       .tersembunyi { display: none !important; }
 
@@ -207,18 +229,18 @@
       .pill.proses { background: var(--accent-soft); color: var(--accent); }
       .pill.batal { background: var(--surface-2); color: var(--ink-2); }
       .register { display: grid; gap: 8px; }
-      .job-row { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+      .job-row { background: transparent; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
       .job-row summary {
         cursor: pointer; list-style: none; padding: 12px 16px;
-        display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 14px; align-items: center;
+        display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px 16px; align-items: center;
       }
       .job-row summary::-webkit-details-marker { display: none; }
       .job-id { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink-2); }
       .job-nama { display: block; font-weight: 700; font-size: 14.5px; overflow-wrap: anywhere; }
       .job-keluhan { display: block; font-size: 13px; color: var(--ink-2); overflow-wrap: anywhere; }
-      .job-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+      .job-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
       .job-tgl { font-family: var(--mono); font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-      .job-body { border-top: 1px solid var(--line); padding: 14px 16px 16px; }
+      .job-body { border-top: 1px solid var(--line); padding: 16px 16px 16px; }
       .job-body dd { font-weight: 500; }
       @media (max-width: 560px) {
         .job-row summary { grid-template-columns: 40px minmax(0, 1fr); }
@@ -226,30 +248,30 @@
       }
 
       /* ---------- Side panels ---------- */
-      .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+      .panel { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; }
       .panel h3 { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
-      .panel .sub { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+      .panel .sub { color: var(--ink-2); font-size: 13px; margin: 0 0 16px; }
       .tunggu-item { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
-      .tunggu-item:first-of-type { border-top: none; padding-top: 2px; }
+      .tunggu-item:first-of-type { border-top: none; padding-top: 0px; }
       .tunggu-ikon {
         width: 38px; height: 38px; border-radius: 10px; background: var(--amber-soft); color: var(--amber);
         display: grid; place-items: center; flex: none;
       }
       .tunggu-item .nama { font-weight: 700; font-size: 14.5px; }
       .tunggu-item .meta { font-size: 13px; color: var(--ink-2); }
-      .tunggu-item .eta { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--amber); margin-top: 2px; }
+      .tunggu-item .eta { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--amber); margin-top: 0px; }
       .progress { height: 6px; background: var(--surface-2); border-radius: 99px; margin-top: 8px; overflow: hidden; }
       .progress i { display: block; height: 100%; width: 40%; background: var(--amber); border-radius: 99px; }
       .piutang-besar { font-family: var(--mono); font-size: 26px; font-weight: 600; }
-      .panel ul.rapi { margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+      .panel ul.rapi { margin: 8px 0 0; padding-left: 16px; font-size: 13.5px; color: var(--ink-2); }
       .panel ul.rapi li { margin: 4px 0; }
       .panel ul.rapi b { color: var(--ink); }
 
       /* ---------- Transaksi ---------- */
-      .tx-list { display: grid; gap: 10px; }
+      .tx-list { display: grid; gap: 8px; }
       .tx {
         background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
-        padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+        padding: 16px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
       }
       .tx .kiri { min-width: 240px; flex: 1; }
       .tx .judul { font-weight: 700; font-size: 14.5px; }
@@ -257,22 +279,22 @@
       .tx .meta .mono { font-family: var(--mono); font-size: 12.5px; }
       .tx .jumlah { font-family: var(--mono); font-weight: 600; font-size: 16px; white-space: nowrap; }
       .tx .jumlah.keluar { color: var(--red); }
-      .tag { font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+      .tag { font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 99px; background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
       .tag.internal { background: var(--amber-soft); color: var(--amber); }
 
       .catatan {
-        margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px;
+        margin-top: 28px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px;
         display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
       }
       @media (max-width: 860px) { .catatan { grid-template-columns: 1fr; } }
-      .catatan h3 { margin: 0 0 6px; font-size: 15px; }
+      .catatan h3 { margin: 0 0 8px; font-size: 15px; }
       .catatan p { margin: 0; font-size: 13.5px; color: var(--ink-2); }
-      footer { margin-top: 26px; color: var(--ink-2); font-size: 12.5px; text-align: center; }
+      footer { margin-top: 24px; color: var(--ink-2); font-size: 12.5px; text-align: center; }
 
       /* ---------- Tindakan cepat di kartu servis ---------- */
       .perintah {
         margin-top: 16px; border: 1px solid var(--line); border-radius: 12px;
-        background: var(--surface-2); padding: 14px 16px;
+        background: var(--surface-2); padding: 16px 16px;
       }
       .perintah .p-judul { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
       .perintah .p-judul svg { color: var(--accent); flex: none; }
@@ -281,134 +303,134 @@
       .p-baris label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
       .p-nominal, .p-metode {
         font: inherit; font-size: 14px; color: var(--ink);
-        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px;
       }
       .p-nominal { width: 150px; font-family: var(--mono); }
       .p-nominal:focus, .p-metode:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
       .cmd-btn {
         font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
         border: 1px solid var(--accent); background: var(--surface); color: var(--accent);
-        border-radius: 99px; padding: 7px 14px;
+        border-radius: 99px; padding: 8px 16px;
       }
       .cmd-btn:hover { background: var(--accent-soft); }
-      .cmd-btn.utama { background: var(--accent); color: #fff; }
+      .cmd-btn.utama { background: var(--accent); color: var(--on-accent); }
       .cmd-btn.utama:hover { filter: brightness(1.08); }
       .p-status { font-size: 12.5px; color: var(--red); margin-top: 8px; min-height: 1em; }
       .p-status:empty { margin-top: 0; }
-      .job-body .perintah { margin-top: 14px; }
+      .job-body .perintah { margin-top: 16px; }
       .prefill-note {
         background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px;
-        padding: 10px 14px; font-size: 13.5px; margin-bottom: 14px;
+        padding: 8px 16px; font-size: 13.5px; margin-bottom: 16px;
       }
       .login-hint {
-        background: var(--amber-soft); border-radius: 10px; padding: 10px 12px;
-        font-size: 13px; margin: 10px 0 0;
+        background: var(--amber-soft); border-radius: 10px; padding: 8px 12px;
+        font-size: 13px; margin: 8px 0 0;
       }
       .backend-status {
-        display: none; margin: 0 0 14px; background: var(--red-soft);
-        border: 1px solid var(--red); border-radius: 12px; padding: 12px 14px; font-size: 13.5px;
+        display: none; margin: 0 0 16px; background: var(--red-soft);
+        border: 1px solid var(--red); border-radius: 12px; padding: 12px 16px; font-size: 13.5px;
       }
       .backend-status.tampil { display: block; }
-      .wa-draf { display: none; margin-top: 16px; border: 1px solid var(--accent); border-radius: 12px; padding: 14px 16px; }
+      .wa-draf { display: none; margin-top: 16px; border: 1px solid var(--accent); border-radius: 12px; padding: 16px 16px; }
       .wa-draf.tampil { display: block; }
-      .wa-draf .wa-judul { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+      .wa-draf .wa-judul { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
       .wa-draf .wa-teks { margin: 0 0 8px; font-size: 14px; }
-      .wa-draf .wa-note { margin: 0 0 10px; font-size: 12.5px; color: var(--ink-2); }
+      .wa-draf .wa-note { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); }
 
       /* ---------- Panel tulis (database tiruan) ---------- */
       .tiruan-banner {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
         background: var(--amber-soft); border: 1px solid var(--amber); border-radius: 14px;
-        padding: 12px 16px; margin-bottom: 14px;
+        padding: 12px 16px; margin-bottom: 16px;
       }
       .tiruan-banner .tb-badge {
-        font-family: var(--mono); font-weight: 600; font-size: 13px; letter-spacing: .04em;
-        background: var(--amber); color: #fff; border-radius: 8px; padding: 4px 10px; white-space: nowrap;
+        font-family: var(--sans); font-weight: 600; font-size: 13px; 
+        background: var(--amber); color: var(--on-accent); border-radius: 8px; padding: 4px 8px; white-space: nowrap;
       }
       .tiruan-banner p { margin: 0; font-size: 13.5px; flex: 1; min-width: 240px; }
-      .panel-tulis { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-      .pt-head { padding: 18px 20px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; }
+      .panel-tulis { color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+      .pt-head { padding: 16px 20px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-start; justify-content: space-between; }
       .pt-head h2 { font-size: 19px; margin: 0; font-weight: 700; }
-      .pt-head p { margin: 2px 0 0; color: var(--ink-2); font-size: 13.5px; max-width: 640px; }
-      .pt-user { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+      .pt-head p { margin: 0px 0 0; color: var(--ink-2); font-size: 13.5px; max-width: 640px; }
+      .pt-user { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
       .pt-user .siapa { font-weight: 700; color: var(--ink); }
       .pt-body { padding: 16px 20px 20px; }
-      .login-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+      .login-grid { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
       @media (max-width: 720px) { .login-grid { grid-template-columns: 1fr; } }
-      .fld { display: grid; gap: 5px; }
+      .fld { display: grid; gap: 4px; }
       .fld label { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
       .fld input, .fld select, .fld textarea {
         font: inherit; font-size: 14px; color: var(--ink);
-        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 11px; width: 100%;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; width: 100%;
       }
       .fld input:focus, .fld select:focus, .fld textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
       .fld .mono-in { font-family: var(--mono); }
       .btn {
         font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-        border-radius: 10px; padding: 9px 18px; border: 1px solid var(--accent);
-        background: var(--accent); color: #fff;
+        border-radius: 10px; padding: 8px 16px; border: 1px solid var(--accent);
+        background: var(--accent); color: var(--on-accent);
       }
       .btn:hover { filter: brightness(1.08); }
       .btn.sekunder { background: var(--surface); color: var(--accent); }
       .btn.sekunder:hover { background: var(--accent-soft); filter: none; }
       .btn.bahaya { background: var(--surface); color: var(--red); border-color: var(--red); }
       .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
-      .form-err { color: var(--red); font-size: 13px; margin-top: 10px; min-height: 1em; }
+      .form-err { color: var(--red); font-size: 13px; margin-top: 8px; min-height: 1em; }
       .form-err:empty { margin-top: 0; }
       .op-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
       .op-tab {
         font: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
         border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
-        border-radius: 99px; padding: 7px 14px;
+        border-radius: 99px; padding: 8px 16px;
       }
-      .op-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .op-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
       .op-form { display: none; }
       .op-form.aktif { display: block; }
       .op-form .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
       @media (max-width: 640px) { .op-form .form-grid { grid-template-columns: 1fr; } }
       .op-form .form-grid .lebar { grid-column: 1 / -1; }
-      .op-form .aksi { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .op-form .aksi { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
       .op-hint { font-size: 12.5px; color: var(--ink-2); margin: 0 0 12px; }
       .pratinjau {
         display: none; margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
       }
       .pratinjau.tampil { display: block; }
       .pratinjau .pv-head {
-        padding: 10px 14px; font-weight: 700; font-size: 13.5px;
-        background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; justify-content: space-between;
+        padding: 8px 16px; font-weight: 700; font-size: 13.5px;
+        background: var(--surface-2); display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between;
       }
       .pratinjau .pv-head .req { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--ink-2); }
-      .pratinjau dl { margin: 0; padding: 12px 14px; display: grid; gap: 7px; }
-      .pratinjau .pv-row { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+      .pratinjau dl { margin: 0; padding: 12px 16px; display: grid; gap: 8px; }
+      .pratinjau .pv-row { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
       .pratinjau .pv-row dt { color: var(--ink-2); font-weight: 600; min-width: 150px; }
       .pratinjau .pv-row dd { margin: 0; font-weight: 600; }
       .pratinjau .pv-row dd.mono { font-family: var(--mono); }
       .pv-block {
-        margin: 0 14px 12px; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; display: none;
+        margin: 0 16px 12px; border-radius: 10px; padding: 8px 12px; font-size: 13.5px; display: none;
       }
       .pv-block.tampil { display: block; }
       .pv-block.err { background: var(--red-soft); color: var(--ink); }
       .pv-block.err b { color: var(--red); }
       .pv-block.warn { background: var(--amber-soft); color: var(--ink); }
       .pv-block.warn b { color: var(--amber); }
-      .pv-block ul { margin: 4px 0 0; padding-left: 18px; }
-      .pratinjau .pv-aksi { padding: 0 14px 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .pv-block ul { margin: 4px 0 0; padding-left: 16px; }
+      .pratinjau .pv-aksi { padding: 0 16px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
       .hasil-ok {
-        display: none; margin-top: 16px; background: var(--green-soft); border-radius: 12px; padding: 12px 14px; font-size: 14px;
+        display: none; margin-top: 16px; background: var(--green-soft); border-radius: 12px; padding: 12px 16px; font-size: 14px;
       }
       .hasil-ok.tampil { display: block; }
       .hasil-ok b { color: var(--green); }
       .pt-bawah { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
       @media (max-width: 860px) { .pt-bawah { grid-template-columns: 1fr; } }
-      .mini-panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-      .mini-panel h3 { margin: 0 0 10px; font-size: 14.5px; font-weight: 700; }
-      .mini-row { display: flex; flex-wrap: wrap; gap: 4px 10px; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+      .mini-panel { border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px; }
+      .mini-panel h3 { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; }
+      .mini-row { display: flex; flex-wrap: wrap; gap: 4px 8px; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
       .mini-row:first-of-type { border-top: none; }
       .mini-row .mr-nama { font-weight: 600; }
       .mini-row .mr-meta { color: var(--ink-2); font-size: 12.5px; width: 100%; }
       .mini-row .mr-nilai { font-family: var(--mono); font-weight: 600; white-space: nowrap; }
       .audit-list { display: grid; gap: 0; }
-      .audit-item { padding: 9px 0; border-top: 1px solid var(--line); font-size: 13px; }
+      .audit-item { padding: 8px 0; border-top: 1px solid var(--line); font-size: 13px; }
       .audit-item:first-of-type { border-top: none; padding-top: 0; }
       .audit-item .a-judul { font-weight: 700; }
       .audit-item .a-meta { color: var(--ink-2); font-size: 12.5px; }
@@ -417,21 +439,21 @@
 
 
       /* ---------- Versi sederhana ---------- */
-      .app { max-width: 880px; padding: 18px 16px 56px; }
+      .app { max-width: 880px; padding: 16px 16px 56px; }
       .page-head h1 { font-size: 28px; }
       .page-head .sub { font-size: 15px; }
       .snapshot { font-family: var(--sans); }
-      .menu-cepat { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 16px 0 14px; }
+      .menu-cepat { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0 16px; }
       @media (max-width: 640px) { .menu-cepat { grid-template-columns: 1fr; } }
       .menu-cepat a {
         display: flex; align-items: center; justify-content: center; text-align: center;
-        min-height: 54px; padding: 12px 14px; border-radius: 14px; text-decoration: none;
-        font-weight: 800; font-size: 15.5px; background: var(--accent); color: #fff;
+        min-height: 54px; padding: 12px 16px; border-radius: 14px; text-decoration: none;
+        font-weight: 800; font-size: 15.5px; background: var(--accent); color: var(--on-accent);
       }
       .menu-cepat a.kedua { background: var(--surface); color: var(--accent); border: 2px solid var(--accent); }
-      .ringkas { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 6px 20px; }
-      .ringkas h2 { font-size: 17px; margin: 14px 0 4px; }
-      .ringkas-baris { display: flex; flex-wrap: wrap; gap: 2px 16px; justify-content: space-between; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--line); }
+      .ringkas { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 20px; }
+      .ringkas h2 { font-size: 17px; margin: 16px 0 4px; }
+      .ringkas-baris { display: flex; flex-wrap: wrap; gap: 0px 16px; justify-content: space-between; align-items: baseline; padding: 12px 0; border-top: 1px solid var(--line); }
       .ringkas-baris .apa { color: var(--ink-2); font-size: 14.5px; }
       .ringkas-baris .berapa { font-weight: 800; font-size: 17px; text-align: right; }
       .ringkas-baris .berapa small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-2); }
@@ -439,36 +461,36 @@
         .ringkas-baris { flex-direction: column; align-items: flex-start; gap: 0; }
         .ringkas-baris .berapa { text-align: left; }
       }
-      .langkah-catat { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 14px; font-size: 14px; color: var(--ink-2); }
+      .langkah-catat { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 16px; font-size: 14px; color: var(--ink-2); }
       .langkah-catat b { color: var(--accent); }
-      .op-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+      .op-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
       @media (max-width: 640px) { .op-tabs { grid-template-columns: repeat(2,1fr); } }
-      .op-tab { min-height: 54px; border-radius: 14px; font-size: 14.5px; padding: 10px 8px; }
+      .op-tab { min-height: 54px; border-radius: 14px; font-size: 14.5px; padding: 8px 8px; }
       .fld label { font-size: 14px; color: var(--ink); font-weight: 700; }
       .fld input, .fld select, .search, .p-nominal, .p-metode { font-size: 16px; min-height: 48px; }
-      .btn { min-height: 50px; font-size: 15.5px; padding: 12px 22px; border-radius: 12px; }
+      .btn { min-height: 50px; font-size: 15.5px; padding: 12px 24px; border-radius: 12px; }
       .op-form .aksi .btn { width: 100%; }
-      .cmd-btn { min-height: 46px; font-size: 14px; padding: 10px 16px; }
-      .chip { min-height: 44px; font-size: 14px; padding: 9px 16px; }
-      .status-plain { display: grid; gap: 8px; margin: 14px 0 4px; font-size: 15px; }
-      .status-plain div { display: flex; gap: 10px; align-items: baseline; }
+      .cmd-btn { min-height: 46px; font-size: 14px; padding: 8px 16px; }
+      .chip { min-height: 44px; font-size: 14px; padding: 8px 16px; }
+      .status-plain { display: grid; gap: 8px; margin: 16px 0 4px; font-size: 15px; }
+      .status-plain div { display: flex; gap: 8px; align-items: baseline; }
       .status-plain .k { min-width: 118px; color: var(--ink-2); font-weight: 600; }
       details.lainnya { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
       details.lainnya summary { cursor: pointer; font-weight: 700; padding: 12px 0; min-height: 48px; display: flex; align-items: center; }
-      details.lainnya .pt-bawah { margin: 0 0 14px; }
+      details.lainnya .pt-bawah { margin: 0 0 16px; }
       .nominal-bantu { font-size: 13px; color: var(--accent); font-weight: 700; min-height: 1em; }
 
       /* ---------- Widget ---------- */
       .widget {
         flex-direction: column; gap: 4px; height: 100%; width: 100%;
-        padding: 16px 12px 10px; font-family: var(--sans); color: var(--ink);
+        padding: 16px 12px 8px; font-family: var(--sans); color: var(--ink);
       }
       .widget .w-label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
       .widget .w-total { font-family: var(--mono); font-size: 28px; line-height: 32px; font-weight: 500; white-space: nowrap; }
-      .widget .w-rows { font-size: 12.5px; line-height: 17px; color: var(--ink-2); display: grid; gap: 1px; }
+      .widget .w-rows { font-size: 12.5px; line-height: 17px; color: var(--ink-2); display: grid; gap: 0px; }
       .widget .w-rows b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
       .widget .w-servis { margin-top: auto; font-size: 12.5px; line-height: 17px; }
-      .widget .w-servis .pill { margin-right: 6px; }
+      .widget .w-servis .pill { margin-right: 8px; }
       .widget .w-short { display: none; }
       html[data-hatch-size="small"] .widget .w-rows, html[data-hatch-size="watch"] .widget .w-rows,
       html[data-hatch-size="watch_round"] .widget .w-rows { display: none; }
@@ -479,9 +501,39 @@
       html[data-hatch-size="small"] .widget .w-short, html[data-hatch-size="watch"] .widget .w-short,
       html[data-hatch-size="watch_round"] .widget .w-short { display: inline; }
       html[data-hatch-size="small"] .widget .w-servis, html[data-hatch-size="watch"] .widget .w-servis,
-      html[data-hatch-size="watch_round"] .widget .w-servis { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+      html[data-hatch-size="watch_round"] .widget .w-servis { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
       html[data-hatch-size="large"] .widget .w-total { font-size: 48px; line-height: 52px; }
-      html[data-hatch-size="large"] .widget { gap: 10px; }
+      html[data-hatch-size="large"] .widget { gap: 8px; }
+
+      /* Hallmark Coral: kertas di meja, kartu ditekan, koral hanya untuk fokus dan status beres */
+      body { font-size: 16px; }
+      .page-head h1, .blok-head h2, .pt-head h2 { font-weight: 600; letter-spacing: -0.02em; overflow-wrap: break-word; min-width: 0; }
+      .ringkas, .panel-tulis, .servis { border-radius: 8px; box-shadow: var(--shadow-stock); }
+      .ringkas { border-top: 4px solid var(--board); }
+      .panel-tulis { border-top: 4px solid var(--accent); }
+      .job-row, .tx, .panel, .stat, .saldo-band, .catatan, details.lainnya { border-radius: 8px; box-shadow: none; }
+      .menu-cepat a, .btn, .cmd-btn, .chip, .op-tab, .pill, .tag { border-radius: 8px; }
+      .menu-cepat a { background: var(--board); color: var(--board-type); box-shadow: var(--shadow-stock); transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+      .menu-cepat a:hover { transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+      .menu-cepat a:active { transform: translateY(1px); }
+      .menu-cepat a.kedua { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+      .btn { background: var(--board); color: var(--board-type); border-color: var(--board); box-shadow: var(--shadow-stock); transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+      .btn:hover { filter: none; transform: translateY(-1px); box-shadow: var(--shadow-lift); }
+      .btn:active { transform: translateY(1px); }
+      .btn.sekunder { background: var(--surface); color: var(--ink); border-color: var(--line); }
+      .cmd-btn.utama, .op-tab[aria-pressed="true"] { background: var(--board); color: var(--board-type); border-color: var(--board); }
+      .chip[aria-pressed="true"] { background: var(--board); color: var(--board-type); border-color: var(--board); }
+      .tiruan-banner .tb-badge { background: var(--amber); color: var(--on-accent); font-family: var(--sans); font-weight: 600; }
+      .job-nama { font-size: 16px; font-weight: 600; text-transform: lowercase; }
+      .job-nama::first-letter { text-transform: uppercase; }
+      .job-keluhan { font-size: 16px; text-transform: lowercase; }
+      .job-keluhan::first-letter { text-transform: uppercase; }
+      .detail-grid dd { font-size: 16px; }
+      h1, h2, h3 { text-wrap: balance; }
+      .stat .v, .saldo-total .amount, .ringkas-baris .berapa, .tx .jumlah { font-variant-numeric: tabular-nums; }
+      .btn { white-space: nowrap; }
+      .search:focus, .p-nominal:focus, .p-metode:focus,
+      .fld input:focus, .fld select:focus, .fld textarea:focus { outline: 3px solid var(--focus); outline-offset: 1px; }
     </style>
   </head>
   <body>
@@ -495,7 +547,7 @@
         <span>Kas Tunai <b>Rp1.105.000</b></span>
       </div>
       <div class="w-servis">
-        <span class="pill tunggu">Menunggu LCD</span><span class="w-full">Servis #3 Ka Rini · ASUS ExpertBook · tiba 15 Des 2026</span><span class="w-short">Servis #3 · tiba 15 Des</span>
+        <span class="pill tunggu">Menunggu LCD</span><span class="w-full">Servis #3, Ka Rini, ASUS ExpertBook, tiba 15 Des 2026</span><span class="w-short">Servis #3, tiba 15 Des</span>
       </div>
     </section>
 
@@ -512,12 +564,12 @@
       <nav class="menu-cepat" aria-label="Mau apa hari ini">
         <a href="#panelTulis">✎&nbsp; Catat sesuatu</a>
         <a class="kedua" href="#daftarServisJudul">Servis masih berjalan (9)</a>
-        <a class="kedua" href="#fokusKaRini">Ka Rini — menunggu LCD</a>
+        <a class="kedua" href="#fokusKaRini">Ka Rini, menunggu LCD</a>
       </nav>
 
       <div class="ringkas" aria-label="Ringkasan">
         <h2>Ringkasan</h2>
-        <div class="ringkas-baris"><span class="apa">Uang usaha</span><span class="berapa">Rp3.996.338<small>Dompet Digital Rp2.891.338 · Tunai Rp1.105.000</small></span></div>
+        <div class="ringkas-baris"><span class="apa">Uang usaha</span><span class="berapa">Rp3.996.338<small>Dompet Digital Rp2.891.338, tunai Rp1.105.000</small></span></div>
         <div class="ringkas-baris"><span class="apa">Servis masih berjalan</span><span class="berapa">9 servis<small>dari 42 servis tercatat</small></span></div>
         <div class="ringkas-baris"><span class="apa">Belum dibayar pelanggan</span><span class="berapa">Rp1.500.000<small>Ka Rini, ganti LCD laptop</small></span></div>
         <div class="ringkas-baris"><span class="apa">Barang yang ditunggu</span><span class="berapa">LCD Ka Rini<small>perkiraan datang 15 Des 2026</small></span></div>
@@ -526,7 +578,7 @@
       <!-- Panel operasional: tulis ke database tiruan -->
       <section class="blok" aria-label="Catat sesuatu">
         <div class="tiruan-banner" role="note">
-          <span class="tb-badge">MASIH LATIHAN</span>
+          <span class="tb-badge">Masih latihan</span>
           <p><b>Catatan di sini belum masuk data asli.</b> Ini masih tempat latihan, jadi aman untuk dicoba-coba.</p>
         </div>
 
@@ -585,8 +637,8 @@
                   <div class="fld">
                     <label for="bayarJenis">DP atau lunas?</label>
                     <select id="bayarJenis">
-                      <option value="DP">DP — bayar sebagian dulu</option>
-                      <option value="lunas">Lunas — bayar sisanya sampai habis</option>
+                      <option value="DP">DP, bayar sebagian dulu</option>
+                      <option value="lunas">Lunas, bayar sisanya sampai habis</option>
                     </select>
                   </div>
                   <div class="fld">
@@ -739,7 +791,7 @@
               </div>
               <div class="hasil-ok" id="hasilOk" role="status"></div>
               <div class="wa-draf" id="waDraf">
-                <div class="wa-judul">Pesan WhatsApp — belum dikirim</div>
+                <div class="wa-judul">Pesan WhatsApp, belum dikirim</div>
                 <p class="wa-teks" id="waDrafTeks"></p>
                 <p class="wa-note">Ini baru contoh pesan. Belum terkirim ke pelanggan.</p>
                 <button class="btn sekunder" type="button" id="btnTutupWa" style="padding:6px 12px; font-size:13px;">Tutup</button>
@@ -779,15 +831,15 @@
             <article class="servis" data-nama="ka rini asus expertbook b1402cva ganti lcd laptop" data-status="aktif belum-lunas">
               <div class="servis-main">
                 <div class="servis-top">
-                  <span class="servis-id">SERVIS #3</span>
-                  <span class="pill tunggu">Baru masuk · menunggu LCD</span>
+                  <span class="servis-id">Servis #3</span>
+                  <span class="pill tunggu">Baru masuk, menunggu LCD</span>
                 </div>
-                <h3>Ka Rini — ASUS ExpertBook B1402CVA</h3>
+                <h3>Ka Rini, ASUS ExpertBook B1402CVA</h3>
                 <p class="layanan">Ganti LCD laptop</p>
 
                 <div class="status-plain">
                   <div><span class="k">Pekerjaan</span><span>Menunggu LCD datang</span></div>
-                  <div><span class="k">Pembayaran</span><span><b>Belum bayar</b> — tagihan Rp1.500.000</span></div>
+                  <div><span class="k">Pembayaran</span><span><b>Belum bayar</b>, tagihan Rp1.500.000</span></div>
                   <div><span class="k">Unit</span><span>Masih di Lab Ponsel, belum diambil</span></div>
                 </div>
 
@@ -845,17 +897,17 @@
           </div>
           <div class="tools">
             <input class="search" id="cariServis" type="search" placeholder="Cari nama pelanggan atau perangkat…" aria-label="Cari servis" />
-            <button class="chip" type="button" data-filter="berjalan" aria-pressed="true">Masih berjalan · 9</button>
-            <button class="chip" type="button" data-filter="selesai" aria-pressed="false">Sudah selesai · 27</button>
-            <button class="chip" type="button" data-filter="batal" aria-pressed="false">Dibatalkan · 6</button>
-            <button class="chip" type="button" data-filter="semua" aria-pressed="false">Semua · 42</button>
+            <button class="chip" type="button" data-filter="berjalan" aria-pressed="true">Masih berjalan (9)</button>
+            <button class="chip" type="button" data-filter="selesai" aria-pressed="false">Sudah selesai (27)</button>
+            <button class="chip" type="button" data-filter="batal" aria-pressed="false">Dibatalkan (6)</button>
+            <button class="chip" type="button" data-filter="semua" aria-pressed="false">Semua (42)</button>
           </div>
         </div>
         <div class="register" id="daftarServis">
                     <details class="job-row" data-group="selesai" data-search="42 belum disebutkan (servis kamera reno6) oppo reno6 4g (mengikuti identitas pembelian kamera #135) servis penggantian modul kamera depan; harry mengonfirmasi sudah diservis, pembayaran rp130.000 tunai. sudah diserahkan">
             <summary>
               <span class="job-id">#42</span>
-              <span><span class="job-nama">Belum disebutkan (servis kamera Reno6) — Oppo Reno6 4G (mengikuti identitas pembelian kamera #135)</span><span class="job-keluhan">Servis penggantian modul kamera depan; Harry mengonfirmasi sudah diservis, pembayaran Rp130.000 tunai.</span></span>
+              <span><span class="job-nama">Belum disebutkan (servis kamera Reno6), Oppo Reno6 4G (mengikuti identitas pembelian kamera #135)</span><span class="job-keluhan">Servis penggantian modul kamera depan; Harry mengonfirmasi sudah diservis, pembayaran Rp130.000 tunai.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">7 Des 2026</span></span>
             </summary>
             <div class="job-body">
@@ -871,7 +923,7 @@
           <details class="job-row" data-group="berjalan" data-search="41 el (tetangga) oppo reno 5 4g ganti lcd; biaya yang disampaikan rp285.000, masih menunggu konfirmasi. menunggu persetujuan">
             <summary>
               <span class="job-id">#41</span>
-              <span><span class="job-nama">EL (tetangga) — Oppo Reno 5 4G</span><span class="job-keluhan">Ganti LCD; biaya yang disampaikan Rp285.000, masih menunggu konfirmasi.</span></span>
+              <span><span class="job-nama">EL (tetangga), Oppo Reno 5 4G</span><span class="job-keluhan">Ganti LCD; biaya yang disampaikan Rp285.000, masih menunggu konfirmasi.</span></span>
               <span class="job-side"><span class="pill tunggu">Menunggu persetujuan</span><span class="job-tgl">6 Des 2026</span></span>
             </summary>
             <div class="job-body">
@@ -887,7 +939,7 @@
           <details class="job-row" data-group="selesai" data-search="40 belum disebutkan (samsung a13) samsung a13 4g penggantian lcd og. sudah diserahkan">
             <summary>
               <span class="job-id">#40</span>
-              <span><span class="job-nama">Belum disebutkan (Samsung A13) — Samsung A13 4G</span><span class="job-keluhan">Penggantian LCD OG.</span></span>
+              <span><span class="job-nama">Belum disebutkan (Samsung A13), Samsung A13 4G</span><span class="job-keluhan">Penggantian LCD OG.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">30 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -903,7 +955,7 @@
           <details class="job-row" data-group="berjalan" data-search="39 ibu era pc all-in-one putih; merek/model belum dikonfirmasi permintaan install windows dan keluhan kamera tidak berfungsi. komplain">
             <summary>
               <span class="job-id">#39</span>
-              <span><span class="job-nama">Ibu Era — PC All-in-One putih; merek/model belum dikonfirmasi</span><span class="job-keluhan">Permintaan install Windows dan keluhan kamera tidak berfungsi.</span></span>
+              <span><span class="job-nama">Ibu Era, PC All-in-One putih; merek/model belum dikonfirmasi</span><span class="job-keluhan">Permintaan install Windows dan keluhan kamera tidak berfungsi.</span></span>
               <span class="job-side"><span class="pill belum">Komplain</span><span class="job-tgl">30 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -919,7 +971,7 @@
           <details class="job-row" data-group="selesai" data-search="38 pak dodi laptop — referensi keyboard lenovo thinkpad 13/t460s (model unit belum terverifikasi) penggantian keyboard laptop; harry mengonfirmasi pengerjaan sudah selesai. sudah diserahkan">
             <summary>
               <span class="job-id">#38</span>
-              <span><span class="job-nama">Pak Dodi — Laptop — referensi keyboard Lenovo ThinkPad 13/T460S (model unit belum terverifikasi)</span><span class="job-keluhan">Penggantian keyboard laptop; Harry mengonfirmasi pengerjaan sudah selesai.</span></span>
+              <span><span class="job-nama">Pak Dodi, Laptop, referensi keyboard Lenovo ThinkPad 13/T460S (model unit belum terverifikasi)</span><span class="job-keluhan">Penggantian keyboard laptop; Harry mengonfirmasi pengerjaan sudah selesai.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">28 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -935,7 +987,7 @@
           <details class="job-row" data-group="selesai" data-search="37 ka anto vivo y16 ganti lcd sudah diserahkan">
             <summary>
               <span class="job-id">#37</span>
-              <span><span class="job-nama">ka Anto — Vivo Y16</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span><span class="job-nama">ka Anto, Vivo Y16</span><span class="job-keluhan">Ganti LCD</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">27 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -951,7 +1003,7 @@
           <details class="job-row" data-group="selesai" data-search="36 tanpa nama (itel a6610l) itel a6610l ganti lcd sudah diserahkan">
             <summary>
               <span class="job-id">#36</span>
-              <span><span class="job-nama">Tanpa nama (itel A6610L) — itel A6610L</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span><span class="job-nama">Tanpa nama (itel A6610L), itel A6610L</span><span class="job-keluhan">Ganti LCD</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">27 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -967,7 +1019,7 @@
           <details class="job-row" data-group="selesai" data-search="35 ibu era laptop hp (model belum disebutkan) mic tidak berfungsi sudah diserahkan">
             <summary>
               <span class="job-id">#35</span>
-              <span><span class="job-nama">Ibu Era — Laptop HP (model belum disebutkan)</span><span class="job-keluhan">Mic tidak berfungsi</span></span>
+              <span><span class="job-nama">Ibu Era, Laptop HP (model belum disebutkan)</span><span class="job-keluhan">Mic tidak berfungsi</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">26 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -983,7 +1035,7 @@
           <details class="job-row" data-group="selesai" data-search="34 pak rudi oppo a37 ganti baterai, keypad, flex on/off dan flex volume sudah diserahkan">
             <summary>
               <span class="job-id">#34</span>
-              <span><span class="job-nama">Pak Rudi — Oppo A37</span><span class="job-keluhan">Ganti baterai, keypad, flex on/off dan flex volume</span></span>
+              <span><span class="job-nama">Pak Rudi, Oppo A37</span><span class="job-keluhan">Ganti baterai, keypad, flex on/off dan flex volume</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">25 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -999,7 +1051,7 @@
           <details class="job-row" data-group="berjalan" data-search="33 pak rudi samsung sm-t285 ganti lcd, keypad dan tombol dalam menunggu persetujuan">
             <summary>
               <span class="job-id">#33</span>
-              <span><span class="job-nama">Pak Rudi — Samsung SM-T285</span><span class="job-keluhan">Ganti LCD, keypad dan tombol dalam</span></span>
+              <span><span class="job-nama">Pak Rudi, Samsung SM-T285</span><span class="job-keluhan">Ganti LCD, keypad dan tombol dalam</span></span>
               <span class="job-side"><span class="pill tunggu">Menunggu persetujuan</span><span class="job-tgl">25 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1015,7 +1067,7 @@
           <details class="job-row" data-group="selesai" data-search="32 tanpa nama (vivo y03) vivo y03 ganti lcd sudah diserahkan">
             <summary>
               <span class="job-id">#32</span>
-              <span><span class="job-nama">Tanpa nama (Vivo Y03) — Vivo Y03</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span><span class="job-nama">Tanpa nama (Vivo Y03), Vivo Y03</span><span class="job-keluhan">Ganti LCD</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">24 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1031,7 +1083,7 @@
           <details class="job-row" data-group="selesai" data-search="31 nurvika gobel a5 2020 menurut pelanggan: saat dicas bisa hidup, ketika charger dilepas perangkat mati. sudah diserahkan">
             <summary>
               <span class="job-id">#31</span>
-              <span><span class="job-nama">Nurvika Gobel — A5 2020</span><span class="job-keluhan">Menurut pelanggan: saat dicas bisa hidup, ketika charger dilepas perangkat mati.</span></span>
+              <span><span class="job-nama">Nurvika Gobel, A5 2020</span><span class="job-keluhan">Menurut pelanggan: saat dicas bisa hidup, ketika charger dilepas perangkat mati.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1047,7 +1099,7 @@
           <details class="job-row" data-group="selesai" data-search="30 ibu nursanti vivo y17s masuk kembali setelah servis #24 sudah diambil; pekerjaan baru ganti lcd. lcd sudah dipesan menurut harry. sudah diserahkan">
             <summary>
               <span class="job-id">#30</span>
-              <span><span class="job-nama">Ibu Nursanti — Vivo Y17s</span><span class="job-keluhan">Masuk kembali setelah servis #24 sudah diambil; pekerjaan baru ganti LCD. LCD sudah dipesan menurut Harry.</span></span>
+              <span><span class="job-nama">Ibu Nursanti, Vivo Y17s</span><span class="job-keluhan">Masuk kembali setelah servis #24 sudah diambil; pekerjaan baru ganti LCD. LCD sudah dipesan menurut Harry.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1063,7 +1115,7 @@
           <details class="job-row" data-group="selesai" data-search="29 pak rudi a52 4g setelah ganti lcd, saat dicas tidak ada arus menurut laporan harry. perlu diperiksa apakah perangkat masih hidup atau tidak. sudah diserahkan">
             <summary>
               <span class="job-id">#29</span>
-              <span><span class="job-nama">Pak Rudi — A52 4G</span><span class="job-keluhan">Setelah ganti LCD, saat dicas tidak ada arus menurut laporan Harry. Perlu diperiksa apakah perangkat masih…</span></span>
+              <span><span class="job-nama">Pak Rudi, A52 4G</span><span class="job-keluhan">Setelah ganti LCD, saat dicas tidak ada arus menurut laporan Harry. Perlu diperiksa apakah perangkat masih…</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1079,7 +1131,7 @@
           <details class="job-row" data-group="selesai" data-search="28 desri oppo a83 frp sudah diserahkan">
             <summary>
               <span class="job-id">#28</span>
-              <span><span class="job-nama">Desri — Oppo A83</span><span class="job-keluhan">FRP</span></span>
+              <span><span class="job-nama">Desri, Oppo A83</span><span class="job-keluhan">FRP</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">13 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1095,7 +1147,7 @@
           <details class="job-row" data-group="selesai" data-search="27 pak wawan acer e5-421-28sd masih blue screen setelah ssd diformat dan windows diinstal ulang. sudah diserahkan">
             <summary>
               <span class="job-id">#27</span>
-              <span><span class="job-nama">Pak Wawan — Acer E5-421-28SD</span><span class="job-keluhan">Masih blue screen setelah SSD diformat dan Windows diinstal ulang.</span></span>
+              <span><span class="job-nama">Pak Wawan, Acer E5-421-28SD</span><span class="job-keluhan">Masih blue screen setelah SSD diformat dan Windows diinstal ulang.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">13 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1111,7 +1163,7 @@
           <details class="job-row" data-group="selesai" data-search="26 ibu nursanti samsung a03 saat dicas mati-hidup; keypad dan switch on/off rusak menurut laporan harry. sudah diserahkan">
             <summary>
               <span class="job-id">#26</span>
-              <span><span class="job-nama">Ibu Nursanti — Samsung A03</span><span class="job-keluhan">Saat dicas mati-hidup; keypad dan switch on/off rusak menurut laporan Harry.</span></span>
+              <span><span class="job-nama">Ibu Nursanti, Samsung A03</span><span class="job-keluhan">Saat dicas mati-hidup; keypad dan switch on/off rusak menurut laporan Harry.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">12 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1127,7 +1179,7 @@
           <details class="job-row" data-group="selesai" data-search="25 ibu indri oppo a16 restart di logo; di pojok kiri bawah tertulis recovery mode. sudah diserahkan">
             <summary>
               <span class="job-id">#25</span>
-              <span><span class="job-nama">Ibu Indri — Oppo A16</span><span class="job-keluhan">Restart di logo; di pojok kiri bawah tertulis recovery mode.</span></span>
+              <span><span class="job-nama">Ibu Indri, Oppo A16</span><span class="job-keluhan">Restart di logo; di pojok kiri bawah tertulis recovery mode.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">12 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1143,7 +1195,7 @@
           <details class="job-row" data-group="selesai" data-search="24 ibu nursanti vivo y17s mati tiba-tiba. sudah diserahkan">
             <summary>
               <span class="job-id">#24</span>
-              <span><span class="job-nama">Ibu Nursanti — Vivo Y17s</span><span class="job-keluhan">Mati tiba-tiba.</span></span>
+              <span><span class="job-nama">Ibu Nursanti, Vivo Y17s</span><span class="job-keluhan">Mati tiba-tiba.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">12 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1159,7 +1211,7 @@
           <details class="job-row" data-group="selesai" data-search="23 kak sri dlh samsung seri a menyala hingga logo samsung, kemudian mati. sudah diserahkan">
             <summary>
               <span class="job-id">#23</span>
-              <span><span class="job-nama">kak Sri DLH — Samsung Seri A</span><span class="job-keluhan">Menyala hingga logo Samsung, kemudian mati.</span></span>
+              <span><span class="job-nama">kak Sri DLH, Samsung Seri A</span><span class="job-keluhan">Menyala hingga logo Samsung, kemudian mati.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">11 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1175,7 +1227,7 @@
           <details class="job-row" data-group="selesai" data-search="22 akbar iphone 13 basic lcd hitam, hanya ada garis hijau di tepi atas. menurut harry: jika ditekan on mati, jika ditekan on lagi hidup. sudah diserahkan">
             <summary>
               <span class="job-id">#22</span>
-              <span><span class="job-nama">Akbar — iPhone 13 basic</span><span class="job-keluhan">LCD hitam, hanya ada garis hijau di tepi atas. Menurut Harry: jika ditekan on mati, jika ditekan on lagi hi…</span></span>
+              <span><span class="job-nama">Akbar, iPhone 13 basic</span><span class="job-keluhan">LCD hitam, hanya ada garis hijau di tepi atas. Menurut Harry: jika ditekan on mati, jika ditekan on lagi hi…</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">10 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1191,7 +1243,7 @@
           <details class="job-row" data-group="selesai" data-search="21 adeknya mis — tetangga rumah oppo a15 ganti lcd; biaya rp250.000. perbaikan tombol ditawarkan rp50.000, belum dikonfirmasi pelanggan. sudah diserahkan">
             <summary>
               <span class="job-id">#21</span>
-              <span><span class="job-nama">Adeknya Mis — tetangga rumah — Oppo A15</span><span class="job-keluhan">Ganti LCD; biaya Rp250.000. Perbaikan tombol ditawarkan Rp50.000, belum dikonfirmasi pelanggan.</span></span>
+              <span><span class="job-nama">Adeknya Mis, tetangga rumah, Oppo A15</span><span class="job-keluhan">Ganti LCD; biaya Rp250.000. Perbaikan tombol ditawarkan Rp50.000, belum dikonfirmasi pelanggan.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">9 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1207,7 +1259,7 @@
           <details class="job-row" data-group="selesai" data-search="20 ka santi vivo y18 menurut pelanggan: saat dicas menyala; setelah charger dicabut, beberapa saat kemudian mati. sudah diserahkan">
             <summary>
               <span class="job-id">#20</span>
-              <span><span class="job-nama">ka Santi — Vivo Y18</span><span class="job-keluhan">Menurut pelanggan: saat dicas menyala; setelah charger dicabut, beberapa saat kemudian mati.</span></span>
+              <span><span class="job-nama">ka Santi, Vivo Y18</span><span class="job-keluhan">Menurut pelanggan: saat dicas menyala; setelah charger dicabut, beberapa saat kemudian mati.</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">9 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1223,7 +1275,7 @@
           <details class="job-row" data-group="selesai" data-search="19 pak abdul kadir oppo a53 ganti lcd sudah diserahkan">
             <summary>
               <span class="job-id">#19</span>
-              <span><span class="job-nama">Pak Abdul Kadir — Oppo A53</span><span class="job-keluhan">Ganti LCD</span></span>
+              <span><span class="job-nama">Pak Abdul Kadir, Oppo A53</span><span class="job-keluhan">Ganti LCD</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">8 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1239,7 +1291,7 @@
           <details class="job-row" data-group="selesai" data-search="18 ka yanti sm t331 firmware issue selesai">
             <summary>
               <span class="job-id">#18</span>
-              <span><span class="job-nama">ka Yanti — SM T331</span><span class="job-keluhan">Firmware issue</span></span>
+              <span><span class="job-nama">ka Yanti, SM T331</span><span class="job-keluhan">Firmware issue</span></span>
               <span class="job-side"><span class="pill aman">Selesai</span><span class="job-tgl">5 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1255,7 +1307,7 @@
           <details class="job-row" data-group="selesai" data-search="17 ka yanti oppo reno 4f keypad volume copot sudah diserahkan">
             <summary>
               <span class="job-id">#17</span>
-              <span><span class="job-nama">ka Yanti — Oppo Reno 4f</span><span class="job-keluhan">Keypad volume copot</span></span>
+              <span><span class="job-nama">ka Yanti, Oppo Reno 4f</span><span class="job-keluhan">Keypad volume copot</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">5 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1271,7 +1323,7 @@
           <details class="job-row" data-group="selesai" data-search="16 ka yanti oppo a17 tombol power keras sudah diserahkan">
             <summary>
               <span class="job-id">#16</span>
-              <span><span class="job-nama">ka Yanti — Oppo A17</span><span class="job-keluhan">Tombol power keras</span></span>
+              <span><span class="job-nama">ka Yanti, Oppo A17</span><span class="job-keluhan">Tombol power keras</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">5 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1287,7 +1339,7 @@
           <details class="job-row" data-group="batal" data-search="15 pak mulyadi samsung tab 10 plus frp (factory reset protection) dibatalkan">
             <summary>
               <span class="job-id">#15</span>
-              <span><span class="job-nama">Pak Mulyadi — Samsung Tab 10 Plus</span><span class="job-keluhan">FRP (Factory Reset Protection)</span></span>
+              <span><span class="job-nama">Pak Mulyadi, Samsung Tab 10 Plus</span><span class="job-keluhan">FRP (Factory Reset Protection)</span></span>
               <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">3 Nov 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1303,7 +1355,7 @@
           <details class="job-row" data-group="batal" data-search="14 ibu herawati — tk negeri pembina paleleh axio my book pro k3 mati total dibatalkan">
             <summary>
               <span class="job-id">#14</span>
-              <span><span class="job-nama">Ibu Herawati — TK Negeri Pembina Paleleh — AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
+              <span><span class="job-nama">Ibu Herawati, TK Negeri Pembina Paleleh, AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
               <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">31 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1319,7 +1371,7 @@
           <details class="job-row" data-group="batal" data-search="13 ibu herawati — tk negeri pembina paleleh axio my book pro k3 mati total dibatalkan">
             <summary>
               <span class="job-id">#13</span>
-              <span><span class="job-nama">Ibu Herawati — TK Negeri Pembina Paleleh — AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
+              <span><span class="job-nama">Ibu Herawati, TK Negeri Pembina Paleleh, AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
               <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">28 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1335,7 +1387,7 @@
           <details class="job-row" data-group="selesai" data-search="12 ibu sepni — tk negeri pembina kulango axio my book pro k3 mati total selesai">
             <summary>
               <span class="job-id">#12</span>
-              <span><span class="job-nama">Ibu Sepni — TK Negeri Pembina Kulango — AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
+              <span><span class="job-nama">Ibu Sepni, TK Negeri Pembina Kulango, AXIO MY BOOK PRO K3</span><span class="job-keluhan">Mati total</span></span>
               <span class="job-side"><span class="pill aman">Selesai</span><span class="job-tgl">28 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1351,7 +1403,7 @@
           <details class="job-row" data-group="berjalan" data-search="11 ka erik redmi note 8 pro mati total proses">
             <summary>
               <span class="job-id">#11</span>
-              <span><span class="job-nama">KA ERIK — REDMI NOTE 8 PRO</span><span class="job-keluhan">MATI TOTAL</span></span>
+              <span><span class="job-nama">KA ERIK, REDMI NOTE 8 PRO</span><span class="job-keluhan">MATI TOTAL</span></span>
               <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">13 Jul 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1367,7 +1419,7 @@
           <details class="job-row" data-group="batal" data-search="10 ibu surti tk negeri pembina kulango axio my book pro k3 mati total dibatalkan">
             <summary>
               <span class="job-id">#10</span>
-              <span><span class="job-nama">IBU SURTI TK NEGERI PEMBINA KULANGO — AXIO MY BOOK PRO K3</span><span class="job-keluhan">MATI TOTAL</span></span>
+              <span><span class="job-nama">IBU SURTI TK NEGERI PEMBINA KULANGO, AXIO MY BOOK PRO K3</span><span class="job-keluhan">MATI TOTAL</span></span>
               <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">11 Jun 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1383,7 +1435,7 @@
           <details class="job-row" data-group="berjalan" data-search="9 supriyanto lenovo z40-70 mati total proses">
             <summary>
               <span class="job-id">#9</span>
-              <span><span class="job-nama">SUPRIYANTO — LENOVO Z40-70</span><span class="job-keluhan">MATI TOTAL</span></span>
+              <span><span class="job-nama">SUPRIYANTO, LENOVO Z40-70</span><span class="job-keluhan">MATI TOTAL</span></span>
               <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">15 Apr 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1399,7 +1451,7 @@
           <details class="job-row" data-group="batal" data-search="8 ka hendra infinix hot 30i mati total ((short vbat) dibatalkan">
             <summary>
               <span class="job-id">#8</span>
-              <span><span class="job-nama">ka hendra — infinix hot 30i</span><span class="job-keluhan">mati total ((short vbat)</span></span>
+              <span><span class="job-nama">ka hendra, infinix hot 30i</span><span class="job-keluhan">mati total ((short vbat)</span></span>
               <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">20 Feb 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1415,7 +1467,7 @@
           <details class="job-row" data-group="berjalan" data-search="7 ibu wulan hanggi laptop acer iconia w510 katanya mati total (belum di cek) proses">
             <summary>
               <span class="job-id">#7</span>
-              <span><span class="job-nama">ibu Wulan Hanggi — Laptop Acer Iconia W510</span><span class="job-keluhan">katanya mati total (belum di cek)</span></span>
+              <span><span class="job-nama">ibu Wulan Hanggi, Laptop Acer Iconia W510</span><span class="job-keluhan">katanya mati total (belum di cek)</span></span>
               <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">8 Feb 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1431,7 +1483,7 @@
           <details class="job-row" data-group="batal" data-search="6 pak jamal kune lenovo thinkpad x380 yoga troubleshooting power/charger motherboard compal storm3 la-f421p rev 1.0 dibatalkan">
             <summary>
               <span class="job-id">#6</span>
-              <span><span class="job-nama">Pak Jamal Kune — Lenovo ThinkPad X380 Yoga</span><span class="job-keluhan">Troubleshooting power/charger motherboard Compal STORM3 LA-F421P Rev 1.0</span></span>
+              <span><span class="job-nama">Pak Jamal Kune, Lenovo ThinkPad X380 Yoga</span><span class="job-keluhan">Troubleshooting power/charger motherboard Compal STORM3 LA-F421P Rev 1.0</span></span>
               <span class="job-side"><span class="pill batal">Dibatalkan</span><span class="job-tgl">26 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1447,7 +1499,7 @@
           <details class="job-row" data-group="berjalan" data-search="5 pak wawan dikbud speaker bluetooth konektor usb speaker bluetooth komplain">
             <summary>
               <span class="job-id">#5</span>
-              <span><span class="job-nama">Pak Wawan Dikbud — Speaker bluetooth</span><span class="job-keluhan">Konektor USB speaker bluetooth</span></span>
+              <span><span class="job-nama">Pak Wawan Dikbud, Speaker bluetooth</span><span class="job-keluhan">Konektor USB speaker bluetooth</span></span>
               <span class="job-side"><span class="pill belum">Komplain</span><span class="job-tgl">26 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1463,7 +1515,7 @@
           <details class="job-row" data-group="selesai" data-search="4 ramli agus oppo a16 restart dan tombol tidak berfungsi. selesai">
             <summary>
               <span class="job-id">#4</span>
-              <span><span class="job-nama">Ramli Agus — Oppo A16</span><span class="job-keluhan">Restart dan tombol tidak berfungsi.</span></span>
+              <span><span class="job-nama">Ramli Agus, Oppo A16</span><span class="job-keluhan">Restart dan tombol tidak berfungsi.</span></span>
               <span class="job-side"><span class="pill aman">Selesai</span><span class="job-tgl">25 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1479,7 +1531,7 @@
           <details class="job-row" data-group="berjalan" data-search="3 ka rini asus expertbook b1402cva_bg1408cva ganti lcd; pada foto layar sisi kanan dominan hitam, pola retak dan garis-garis berwarna; sisi kiri masih menampilkan gambar. baru masuk">
             <summary>
               <span class="job-id">#3</span>
-              <span><span class="job-nama">ka Rini — ASUS ExpertBook B1402CVA_BG1408CVA</span><span class="job-keluhan">Ganti LCD; pada foto layar sisi kanan dominan hitam, pola retak dan garis-garis berwarna; sisi kiri masih m…</span></span>
+              <span><span class="job-nama">ka Rini, ASUS ExpertBook B1402CVA_BG1408CVA</span><span class="job-keluhan">Ganti LCD; pada foto layar sisi kanan dominan hitam, pola retak dan garis-garis berwarna; sisi kiri masih m…</span></span>
               <span class="job-side"><span class="pill tunggu">Baru masuk</span><span class="job-tgl">23 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1495,7 +1547,7 @@
           <details class="job-row" data-group="berjalan" data-search="2 ibu rika wati oppo a18 cph2591 keluhan awal baterai boros/drop, mesin panas, lcd berkedip. setelah membuka kaleng area cpu/ram dan ic kecil bergeser, unit tidak dapat boot. proses">
             <summary>
               <span class="job-id">#2</span>
-              <span><span class="job-nama">Ibu Rika Wati — OPPO A18 CPH2591</span><span class="job-keluhan">Keluhan awal baterai boros/drop, mesin panas, LCD berkedip. Setelah membuka kaleng area CPU/RAM dan IC keci…</span></span>
+              <span><span class="job-nama">Ibu Rika Wati, OPPO A18 CPH2591</span><span class="job-keluhan">Keluhan awal baterai boros/drop, mesin panas, LCD berkedip. Setelah membuka kaleng area CPU/RAM dan IC keci…</span></span>
               <span class="job-side"><span class="pill proses">Proses</span><span class="job-tgl">19 Okt 2026</span></span>
             </summary>
             <div class="job-body">
@@ -1511,7 +1563,7 @@
           <details class="job-row" data-group="selesai" data-search="1 pak lam (nama kontak whatsapp) laptop lenovo — mainboard nm-e791 rev 1.0 lampu/power menyala; tidak post; layar internal dan hdmi gelap sudah diserahkan">
             <summary>
               <span class="job-id">#1</span>
-              <span><span class="job-nama">Pak Lam (nama kontak WhatsApp) — Laptop Lenovo — mainboard NM-E791 Rev 1.0</span><span class="job-keluhan">Lampu/power menyala; tidak POST; layar internal dan HDMI gelap</span></span>
+              <span><span class="job-nama">Pak Lam (nama kontak WhatsApp), Laptop Lenovo, mainboard NM-E791 Rev 1.0</span><span class="job-keluhan">Lampu/power menyala; tidak POST; layar internal dan HDMI gelap</span></span>
               <span class="job-side"><span class="pill aman">Sudah diserahkan</span><span class="job-tgl">19 Okt 2026</span></span>
             </summary>
             <div class="job-body">
