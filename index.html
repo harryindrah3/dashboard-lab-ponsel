@@ -149,6 +149,36 @@
       .akun-lain-judul { font-size: 12.5px; font-weight: 700; color: var(--ink-2); margin: 6px 0 -2px; }
       .akun.lain { background: var(--surface); border: 1px dashed var(--line); }
       .akun.lain .nama { font-weight: 600; font-size: 13.5px; }
+      .btn-uang {
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+        border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+        border-radius: 99px; padding: 9px 18px;
+      }
+      .btn-uang:hover { filter: brightness(1.05); }
+      .btn-uang svg { flex: none; }
+      .form-password { margin-top: 14px; display: grid; gap: 8px; max-width: 320px; }
+      .form-password[hidden] { display: none; }
+      .form-password label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+      .form-password .baris-input { display: flex; gap: 8px; flex-wrap: wrap; }
+      .input-password {
+        font: inherit; font-size: 16px; color: var(--ink); letter-spacing: 0.2em;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 11px;
+        padding: 9px 13px; width: 130px;
+      }
+      .input-password:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+      .btn-buka {
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+        border-radius: 11px; padding: 9px 18px;
+      }
+      .btn-batal {
+        font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 11px; padding: 9px 16px;
+      }
+      .pesan-password { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--red); }
+      .pesan-password:empty { display: none; }
 
       /* ---------- Angka ringkas ---------- */
       .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
@@ -339,8 +369,21 @@
       <section class="uang" aria-label="Uang usaha">
         <div class="uang-total">
           <div class="label">Uang usaha</div>
-          <div class="jumlah" id="uangTotal">—</div>
+          <div class="jumlah" id="uangTotal">Rp ••••••</div>
           <div class="ket">Kas Tunai + Dompet Digital + Bank</div>
+          <button class="btn-uang" type="button" id="btnUang" aria-expanded="false">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span id="btnUangTeks">Lihat angka uang</span>
+          </button>
+          <form class="form-password" id="formPassword" hidden>
+            <label for="inputPassword">Masukkan password untuk melihat angka uang</label>
+            <div class="baris-input">
+              <input class="input-password" id="inputPassword" type="password" inputmode="numeric" autocomplete="off" aria-label="Password angka uang" />
+              <button class="btn-buka" type="submit">Buka</button>
+              <button class="btn-batal" type="button" id="btnBatalPassword">Batal</button>
+            </div>
+            <p class="pesan-password" id="pesanPassword" role="alert"></p>
+          </form>
         </div>
         <div class="akun-list" id="akunList">
           <div class="kosong">Memuat saldo…</div>
@@ -455,6 +498,7 @@
         var BULAN_PANJANG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
         var dataTerakhir = null;
+        var uangTerbuka = false; /* selalu tersembunyi saat halaman dibuka; tidak disimpan di mana pun */
         var sedangMemuat = false;
         var filterAktif = 'semua';
 
@@ -473,6 +517,16 @@
         function rupiah(v) {
           var n = Math.round(angka(v));
           return (n < 0 ? '−Rp' : 'Rp') + formatAngka.format(Math.abs(n));
+        }
+        function rupiahTampil(v) {
+          return uangTerbuka ? rupiah(v) : 'Rp ••••••';
+        }
+        /* Samarkan nominal Rp yang tertulis di dalam teks bebas
+           (keterangan transaksi, langkah berikutnya, keluhan, dll). */
+        function samarkan(v) {
+          var t = teks(v);
+          if (uangTerbuka) return t;
+          return t.replace(/−?Rp\s?-?[\d][\d.,]*/gi, 'Rp•••');
         }
 
         /* Tanggal dari server sudah berzona +08:00 (WITA); ambil komponennya
@@ -525,7 +579,7 @@
           });
 
           var total = utama.reduce(function (s, a) { return s + a.balance_idr; }, 0);
-          $('uangTotal').textContent = rupiah(total);
+          $('uangTotal').textContent = rupiahTampil(total);
 
           var maks = Math.max.apply(null, utama.map(function (a) { return Math.abs(a.balance_idr); }).concat([1]));
           var list = $('akunList');
@@ -533,12 +587,12 @@
           utama.forEach(function (a) {
             var kotak = el('div', 'akun');
             var baris = el('div', 'akun-baris');
-            baris.appendChild(el('span', 'nama', a.name));
-            baris.appendChild(el('span', 'nilai' + (a.balance_idr === 0 ? ' nol' : ''), rupiah(a.balance_idr)));
+            baris.appendChild(el('span', 'nama', samarkan(a.name)));
+            baris.appendChild(el('span', 'nilai' + (uangTerbuka && a.balance_idr === 0 ? ' nol' : ''), rupiahTampil(a.balance_idr)));
             kotak.appendChild(baris);
             var bar = el('div', 'bar');
             var isi = el('i');
-            isi.style.width = Math.round(Math.abs(a.balance_idr) / maks * 100) + '%';
+            isi.style.width = uangTerbuka ? Math.round(Math.abs(a.balance_idr) / maks * 100) + '%' : '0%';
             bar.appendChild(isi);
             kotak.appendChild(bar);
             list.appendChild(kotak);
@@ -549,8 +603,8 @@
             lain.forEach(function (a) {
               var kotak = el('div', 'akun lain');
               var baris = el('div', 'akun-baris');
-              baris.appendChild(el('span', 'nama', teks(a.name) || 'Akun lain'));
-              baris.appendChild(el('span', 'nilai', rupiah(a.balance_idr)));
+              baris.appendChild(el('span', 'nama', samarkan(a.name) || 'Akun lain'));
+              baris.appendChild(el('span', 'nilai', rupiahTampil(a.balance_idr)));
               kotak.appendChild(baris);
               list.appendChild(kotak);
             });
@@ -610,15 +664,15 @@
             top.appendChild(pillStatus(job));
             kartu.appendChild(top);
 
-            kartu.appendChild(el('h3', null, teks(job.customer).trim() || 'Nama belum tercatat'));
-            if (teks(job.device).trim()) kartu.appendChild(el('p', 'perangkat', teks(job.device)));
-            if (teks(job.complaint).trim()) kartu.appendChild(el('p', 'keluhan', teks(job.complaint)));
+            kartu.appendChild(el('h3', null, samarkan(job.customer).trim() || 'Nama belum tercatat'));
+            if (teks(job.device).trim()) kartu.appendChild(el('p', 'perangkat', samarkan(job.device)));
+            if (teks(job.complaint).trim()) kartu.appendChild(el('p', 'keluhan', samarkan(job.complaint)));
 
             var meta = el('div', 'jalan-meta');
             meta.appendChild(barisMeta('Masuk', tanggalPanjang(job.received_at)));
             if (job.deadline_at) meta.appendChild(barisMeta('Target selesai', tanggalPendek(job.deadline_at)));
-            if (teks(job.next_action).trim()) meta.appendChild(barisMeta('Langkah berikutnya', teks(job.next_action)));
-            if (angka(job.paid_idr) > 0) meta.appendChild(barisMeta('Sudah dibayar', rupiah(job.paid_idr), true));
+            if (teks(job.next_action).trim()) meta.appendChild(barisMeta('Langkah berikutnya', samarkan(job.next_action)));
+            if (angka(job.paid_idr) > 0) meta.appendChild(barisMeta('Sudah dibayar', rupiahTampil(job.paid_idr), true));
             kartu.appendChild(meta);
             grid.appendChild(kartu);
           });
@@ -654,10 +708,10 @@
             var ringkas = el('summary');
             ringkas.appendChild(el('span', 'job-id', '#' + teks(job.id)));
             var tengah = el('span');
-            var nama = (teks(job.customer).trim() || 'Nama belum tercatat') +
-              (teks(job.device).trim() ? ' — ' + teks(job.device) : '');
+            var nama = (samarkan(job.customer).trim() || 'Nama belum tercatat') +
+              (teks(job.device).trim() ? ' — ' + samarkan(job.device) : '');
             tengah.appendChild(el('span', 'job-nama', nama));
-            if (teks(job.complaint).trim()) tengah.appendChild(el('span', 'job-keluhan', teks(job.complaint)));
+            if (teks(job.complaint).trim()) tengah.appendChild(el('span', 'job-keluhan', samarkan(job.complaint)));
             ringkas.appendChild(tengah);
             var sisi = el('span', 'job-side');
             if (angka(job.urgent)) sisi.appendChild(el('span', 'pill mendesak', 'Mendesak'));
@@ -668,13 +722,13 @@
 
             var body = el('div', 'job-body');
             var dl = el('dl', 'detail-grid');
-            if (teks(job.complaint).trim()) dl.appendChild(detailItem('Keluhan / pekerjaan', teks(job.complaint), true));
+            if (teks(job.complaint).trim()) dl.appendChild(detailItem('Keluhan / pekerjaan', samarkan(job.complaint), true));
             dl.appendChild(detailItem('Keadaan', labelStatus(job.status)));
             dl.appendChild(detailItem('Tanggal masuk', tanggalPanjang(job.received_at)));
             if (job.deadline_at) dl.appendChild(detailItem('Target selesai', tanggalPendek(job.deadline_at)));
-            if (teks(job.next_action).trim()) dl.appendChild(detailItem('Langkah berikutnya', teks(job.next_action), true));
+            if (teks(job.next_action).trim()) dl.appendChild(detailItem('Langkah berikutnya', samarkan(job.next_action), true));
             dl.appendChild(detailItem('Sudah dibayar',
-              angka(job.paid_idr) > 0 ? rupiah(job.paid_idr) : 'Belum ada pembayaran tercatat',
+              angka(job.paid_idr) > 0 ? rupiahTampil(job.paid_idr) : 'Belum ada pembayaran tercatat',
               false, angka(job.paid_idr) > 0));
             if (job.updated_at) dl.appendChild(detailItem('Terakhir diubah', tanggalPanjang(job.updated_at)));
             body.appendChild(dl);
@@ -720,8 +774,8 @@
           urut.forEach(function (s) {
             var row = el('div', 'stok-row');
             var kiri = el('div');
-            kiri.appendChild(el('div', 'stok-nama', teks(s.name).trim() || 'Barang tanpa nama'));
-            if (teks(s.sku).trim()) kiri.appendChild(el('div', 'stok-sku', teks(s.sku)));
+            kiri.appendChild(el('div', 'stok-nama', samarkan(s.name).trim() || 'Barang tanpa nama'));
+            if (teks(s.sku).trim()) kiri.appendChild(el('div', 'stok-sku', samarkan(s.sku)));
             row.appendChild(kiri);
             var kanan = el('div', 'stok-jumlah');
             var jml = angka(s.quantity);
@@ -743,14 +797,14 @@
           transactions.forEach(function (tx) {
             var row = el('div', 'tx-row');
             var kiri = el('div', 'tx-kiri');
-            var judul = teks(tx.description).trim() || teks(tx.counterparty).trim() ||
+            var judul = samarkan(tx.description).trim() || samarkan(tx.counterparty).trim() ||
               LABEL_TX[tx.kind] || 'Transaksi';
             kiri.appendChild(el('div', 'tx-judul', judul));
             var metaBagian = [tanggalPendek(tx.transaction_date)];
-            if (teks(tx.counterparty).trim() && teks(tx.counterparty).trim() !== judul) {
-              metaBagian.push(teks(tx.counterparty));
+            if (teks(tx.counterparty).trim() && samarkan(tx.counterparty).trim() !== judul) {
+              metaBagian.push(samarkan(tx.counterparty));
             }
-            if (teks(tx.account_name).trim()) metaBagian.push(teks(tx.account_name));
+            if (teks(tx.account_name).trim()) metaBagian.push(samarkan(tx.account_name));
             kiri.appendChild(el('div', 'tx-meta', metaBagian.join(' · ')));
             row.appendChild(kiri);
 
@@ -758,7 +812,7 @@
             var tanda = '';
             if (tx.kind === 'income' || tx.kind === 'capital' || tx.kind === 'opening') { arah = 'masuk'; tanda = '+'; }
             if (tx.kind === 'expense' || tx.kind === 'draw') { arah = 'keluar'; tanda = '−'; }
-            var jumlah = el('div', 'tx-jumlah ' + arah, tanda + rupiah(Math.abs(angka(tx.amount_idr))));
+            var jumlah = el('div', 'tx-jumlah ' + arah, uangTerbuka ? tanda + rupiah(Math.abs(angka(tx.amount_idr))) : 'Rp ••••••');
             jumlah.appendChild(el('small', null, LABEL_TX[tx.kind] || teks(tx.kind)));
             row.appendChild(jumlah);
             list.appendChild(row);
@@ -767,12 +821,12 @@
 
         function renderWidget(uang, jobs) {
           $('wTotal').className = 'w-total';
-          $('wTotal').textContent = rupiah(uang.total);
+          $('wTotal').textContent = rupiahTampil(uang.total);
           var rows = $('wRows');
           rows.textContent = '';
           uang.utama.slice(0, 2).forEach(function (a) {
-            var baris = el('span', null, a.name + ' ');
-            baris.appendChild(el('b', null, rupiah(a.balance_idr)));
+            var baris = el('span', null, samarkan(a.name) + ' ');
+            baris.appendChild(el('b', null, rupiahTampil(a.balance_idr)));
             rows.appendChild(baris);
           });
           var jalan = jobs.filter(masihBerjalan);
@@ -781,7 +835,7 @@
           if (jalan.length) {
             w.appendChild(el('span', 'pill proses', formatAngka.format(jalan.length) + ' berjalan'));
             w.appendChild(document.createTextNode(
-              '#' + teks(jalan[0].id) + ' ' + (teks(jalan[0].customer).trim() || 'Servis') +
+              '#' + teks(jalan[0].id) + ' ' + (samarkan(jalan[0].customer).trim() || 'Servis') +
               ' · ' + labelStatus(jalan[0].status)));
           } else {
             w.appendChild(el('span', 'pill selesai', 'Tidak ada servis berjalan'));
@@ -887,6 +941,49 @@
         /* ---------------- Interaksi ---------------- */
 
         $('btnPerbarui').addEventListener('click', ambilData);
+
+        function perbaruiTombolUang() {
+          $('btnUangTeks').textContent = uangTerbuka ? 'Sembunyikan angka uang' : 'Lihat angka uang';
+          $('btnUang').setAttribute('aria-expanded', uangTerbuka ? 'true' : 'false');
+        }
+        function tampilUlang() {
+          if (dataTerakhir) render(dataTerakhir);
+        }
+        $('btnUang').addEventListener('click', function () {
+          if (uangTerbuka) {
+            uangTerbuka = false;
+            $('formPassword').hidden = true;
+            $('inputPassword').value = '';
+            $('pesanPassword').textContent = '';
+            perbaruiTombolUang();
+            tampilUlang();
+          } else {
+            var form = $('formPassword');
+            form.hidden = !form.hidden;
+            $('pesanPassword').textContent = '';
+            if (!form.hidden) $('inputPassword').focus();
+          }
+        });
+        $('btnBatalPassword').addEventListener('click', function () {
+          $('formPassword').hidden = true;
+          $('inputPassword').value = '';
+          $('pesanPassword').textContent = '';
+        });
+        $('formPassword').addEventListener('submit', function (ev) {
+          ev.preventDefault();
+          if ($('inputPassword').value === '3') {
+            uangTerbuka = true;
+            $('formPassword').hidden = true;
+            $('inputPassword').value = '';
+            $('pesanPassword').textContent = '';
+            perbaruiTombolUang();
+            tampilUlang();
+          } else {
+            $('pesanPassword').textContent = 'Password salah';
+            $('inputPassword').value = '';
+            $('inputPassword').focus();
+          }
+        });
 
         document.querySelectorAll('.chip[data-filter]').forEach(function (chip) {
           chip.addEventListener('click', function () {
