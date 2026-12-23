@@ -138,6 +138,10 @@
       .uang-total .label { font-size: 13px; color: var(--ink-2); font-weight: 700; }
       .uang-total .jumlah { font-family: var(--mono); font-size: clamp(32px, 6vw, 44px); line-height: 1.15; font-weight: 600; letter-spacing: -0.01em; margin-top: 4px; overflow-wrap: anywhere; }
       .uang-total .ket { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+      .gaji { margin-top: 18px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 14px; padding: 14px 16px; }
+      .gaji .label { font-size: 13px; color: var(--ink-2); font-weight: 700; }
+      .gaji .jumlah { font-family: var(--mono); font-size: clamp(26px, 5vw, 36px); line-height: 1.15; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+      .gaji .ket { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
       .akun-list { display: grid; gap: 10px; align-content: start; }
       .akun { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; }
       .akun-baris { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
@@ -400,6 +404,11 @@
           <div class="label">Uang usaha</div>
           <div class="jumlah" id="uangTotal">Rp ••••••</div>
           <div class="ket">Kas Tunai + Dompet Digital + Bank</div>
+          <div class="gaji" aria-label="Potensi gaji bulan ini">
+            <div class="label">Potensi gaji bulan ini</div>
+            <div class="jumlah" id="gajiTotal">Rp ••••••</div>
+            <div class="ket" id="gajiKet">100% laba bersih kas bulan ini: pemasukan dikurangi pengeluaran usaha, termasuk proyek SKB/Kesbangpol. Modal masuk, penarikan, dan pindah antar akun tidak dihitung. Bukan omzet kotor, dan bisa lebih besar dari uang usaha yang tersedia di atas.</div>
+          </div>
           <button class="btn-uang" type="button" id="btnUang" aria-expanded="false">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             <span id="btnUangTeks">Lihat angka uang</span>
@@ -530,6 +539,7 @@
 
         var dataTerakhir = null;
         var uangTerbuka = false; /* selalu tersembunyi saat halaman dibuka; tidak disimpan di mana pun */
+        var passwordUang = ''; /* hanya di memori halaman, dikirim ke server untuk membuka angka uang */
         var sedangMemuat = false;
         var filterAktif = 'semua';
 
@@ -972,6 +982,15 @@
           var transactions = Array.isArray(data.transactions) ? data.transactions : [];
 
           var uang = renderUang(accounts);
+          var gaji = data.potensi_gaji;
+          $('gajiTotal').textContent = (uangTerbuka && gaji) ? rupiah(gaji.amount_idr) : 'Rp ••••••';
+          if (uangTerbuka && gaji) {
+            var bGaji = bagianTanggal(gaji.transaksi_paling_awal);
+            $('gajiKet').textContent = '100% laba bersih kas bulan ini: pemasukan ' + rupiah(gaji.pemasukan_idr) +
+              ' dikurangi pengeluaran usaha ' + rupiah(gaji.pengeluaran_idr) +
+              ', termasuk proyek SKB/Kesbangpol. Modal masuk, penarikan, dan pindah antar akun tidak dihitung.' +
+              (bGaji && bGaji.hari > 1 ? ' Dihitung dari transaksi yang tampil di dashboard, paling awal ' + tanggalPendek(gaji.transaksi_paling_awal) + '.' : '');
+          }
           renderStats(jobs, stock);
           renderBerjalan(jobs);
           perbaruiChip(jobs);
@@ -1025,8 +1044,8 @@
           }
         }
 
-        function ambilData() {
-          if (sedangMemuat) return;
+        function ambilData(selesaiCallback) {
+          if (sedangMemuat) { if (selesaiCallback) selesaiCallback(null); return; }
           sedangMemuat = true;
           var tombol = $('btnPerbarui');
           tombol.disabled = true;
@@ -1044,7 +1063,7 @@
           fetch('/api/data', {
             method: 'GET',
             cache: 'no-store',
-            headers: { 'Accept': 'application/json' },
+            headers: passwordUang ? { 'Accept': 'application/json', 'X-Lab-Money-Password': passwordUang } : { 'Accept': 'application/json' },
             signal: pengendali ? pengendali.signal : undefined
           }).then(function (res) {
             if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -1053,8 +1072,10 @@
             if (!data || typeof data !== 'object') throw new Error('Data tidak dikenal');
             dataTerakhir = data;
             render(data);
+            if (selesaiCallback) selesaiCallback(data);
           }).catch(function () {
             tampilGalat();
+            if (selesaiCallback) selesaiCallback(null);
           }).then(function () {
             if (batas) clearTimeout(batas);
             selesai();
@@ -1075,11 +1096,13 @@
         $('btnUang').addEventListener('click', function () {
           if (uangTerbuka) {
             uangTerbuka = false;
+            passwordUang = '';
             $('formPassword').hidden = true;
             $('inputPassword').value = '';
             $('pesanPassword').textContent = '';
             perbaruiTombolUang();
             tampilUlang();
+            ambilData();
           } else {
             var form = $('formPassword');
             form.hidden = !form.hidden;
@@ -1094,18 +1117,22 @@
         });
         $('formPassword').addEventListener('submit', function (ev) {
           ev.preventDefault();
-          if ($('inputPassword').value === '3') {
-            uangTerbuka = true;
-            $('formPassword').hidden = true;
-            $('inputPassword').value = '';
-            $('pesanPassword').textContent = '';
-            perbaruiTombolUang();
-            tampilUlang();
-          } else {
-            $('pesanPassword').textContent = 'Password salah';
-            $('inputPassword').value = '';
-            $('inputPassword').focus();
-          }
+          passwordUang = $('inputPassword').value;
+          ambilData(function (data) {
+            if (data && data.money_unlocked) {
+              uangTerbuka = true;
+              $('formPassword').hidden = true;
+              $('inputPassword').value = '';
+              $('pesanPassword').textContent = '';
+              perbaruiTombolUang();
+              tampilUlang();
+            } else {
+              passwordUang = '';
+              $('pesanPassword').textContent = data ? 'Password salah' : 'Data belum bisa dimuat, coba lagi';
+              $('inputPassword').value = '';
+              $('inputPassword').focus();
+            }
+          });
         });
 
         document.querySelectorAll('.chip[data-filter]').forEach(function (chip) {
