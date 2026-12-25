@@ -115,8 +115,8 @@
       .btn-perbarui svg { flex: none; }
       .btn-perbarui.memuat svg { animation: putar 0.9s linear infinite; }
       @keyframes putar { to { transform: rotate(360deg); } }
-      .catatan-hermes { margin: 14px 0 0; font-size: 13.5px; color: var(--ink-2); }
-      .catatan-hermes b { color: var(--accent); }
+      .catatan-akun-utama { margin: 14px 0 0; font-size: 13.5px; color: var(--ink-2); }
+      .catatan-akun-utama b { color: var(--accent); }
       @media (max-width: 640px) {
         .head-kanan { align-items: flex-start; }
         .page-head h1 { font-size: 26px; }
@@ -390,7 +390,7 @@
           </button>
         </div>
       </div>
-      <p class="catatan-hermes"><b>Pencatatan tetap lewat Hermes.</b> Dashboard ini hanya menampilkan data. Tekan <b>Salin ID</b> pada servis atau transaksi, lalu tempel ke Hermes di Telegram.</p>
+      <p class="catatan-akun-utama"><b>Pencatatan lewat akun utama Muse Direktur Umum.</b> Dashboard ini hanya menampilkan data. Tekan <b>Salin ID</b> pada servis atau transaksi, lalu tempel ke Muse akun utama (chat utama atau WhatsApp Harry).</p>
 
       <div class="galat" id="galat" role="alert"></div>
 
@@ -455,7 +455,7 @@
         <div class="blok-head">
           <div>
             <h2>Semua servis</h2>
-            <p>Tekan satu baris untuk melihat rinciannya, atau Salin ID untuk ditempel ke Hermes.</p>
+            <p>Tekan satu baris untuk melihat rinciannya, atau Salin ID untuk ditempel ke Muse akun utama.</p>
           </div>
         </div>
         <div class="tools">
@@ -480,14 +480,14 @@
         </section>
         <section class="panel" aria-label="Transaksi terakhir">
           <h2>Transaksi terakhir</h2>
-          <p class="sub">Uang masuk dan keluar yang paling baru tercatat. Salin ID untuk ditempel ke Hermes.</p>
+          <p class="sub">Uang masuk dan keluar yang paling baru tercatat. Salin ID untuk ditempel ke Muse akun utama.</p>
           <div id="txList">
             <div class="kosong">Memuat transaksi…</div>
           </div>
         </section>
       </div>
 
-      <footer><b>Pencatatan tetap lewat Hermes.</b> Dashboard ini hanya menampilkan data, dan memperbarui dirinya tiap menit.</footer>
+      <footer><b>Pencatatan lewat akun utama Muse Direktur Umum.</b> Dashboard ini hanya menampilkan data snapshot terbit dari akun utama.</footer>
     </main>
 
     <div class="toast-salin" id="toastSalin" role="status" aria-live="polite"></div>
@@ -667,7 +667,7 @@
           return el('span', 'pill ' + (KELAS_STATUS[job.status] || 'batal'), labelStatus(job.status));
         }
 
-        /* ---------------- Salin ID untuk Hermes ---------------- */
+        /* ---------------- Salin ID untuk Muse akun utama ---------------- */
 
         var toastTimer = null;
         function tampilToast(pesan, lama) {
@@ -700,11 +700,11 @@
         }
 
         /* Menyalin teks persis seperti "servis #45" / "transaksi #166"
-           supaya tinggal ditempel ke Hermes di Telegram. */
+           supaya tinggal ditempel ke Muse akun utama. */
         function tombolSalinId(teksSalin) {
           var tombol = el('button', 'btn-salin');
           tombol.type = 'button';
-          tombol.setAttribute('aria-label', 'Salin ID ' + teksSalin + ' untuk ditempel ke Hermes');
+          tombol.setAttribute('aria-label', 'Salin ID ' + teksSalin + ' untuk ditempel ke Muse akun utama');
           tombol.innerHTML =
             '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
             '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
@@ -715,7 +715,7 @@
           function berhasil() {
             tombol.classList.add('tersalin');
             label.textContent = 'Tersalin ✓';
-            tampilToast(teksSalin + ' tersalin — tinggal tempel ke Hermes');
+            tampilToast(teksSalin + ' tersalin — tinggal tempel ke Muse akun utama');
             if (revertTimer) clearTimeout(revertTimer);
             revertTimer = setTimeout(function () {
               tombol.classList.remove('tersalin');
