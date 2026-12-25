@@ -338,6 +338,32 @@
         .tx-jumlah { text-align: left; }
         .tx-jumlah small { display: inline; margin-left: 8px; }
       }
+
+      /* ---------- Catat lewat dashboard ---------- */
+      .catat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 760px) { .catat-grid { grid-template-columns: repeat(2, 1fr); } }
+      .btn-catat {
+        font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; min-height: 3.5rem;
+        border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent);
+        border-radius: 16px; padding: 14px 12px;
+      }
+      .btn-catat.sekunder { background: var(--accent-soft); color: var(--accent); }
+      .btn-catat:hover { filter: brightness(1.07); }
+      .btn-catat:disabled { opacity: .55; cursor: wait; }
+      .form-catat { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 19px 20px; display: grid; gap: 13px; }
+      .form-catat[hidden] { display: none; }
+      .form-catat h3 { margin: 0; font-size: 18px; }
+      .form-catat label { font-size: 13px; font-weight: 700; color: var(--ink-2); display: grid; gap: 6px; }
+      .form-catat input, .form-catat select {
+        font: inherit; font-size: 16px; color: var(--ink); background: var(--surface);
+        border: 1px solid var(--line); border-radius: 11px; padding: 10px 13px; width: 100%;
+      }
+      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      .pratinjau { background: var(--surface-2); border-radius: 12px; padding: 13px 15px; font-size: 14.5px; white-space: pre-line; }
+      .pratinjau[hidden] { display: none; }
+      .peringatan { background: var(--amber-soft); color: var(--amber); border-radius: 12px; padding: 11px 14px; font-size: 14px; font-weight: 700; }
+      .peringatan[hidden] { display: none; }
+      .form-aksi { display: flex; gap: 9px; flex-wrap: wrap; }
       footer { margin-top: 34px; color: var(--ink-2); font-size: 13px; text-align: center; }
       footer b { color: var(--accent); }
 
@@ -390,7 +416,7 @@
           </button>
         </div>
       </div>
-      <p class="catatan-akun-utama"><b>Pencatatan lewat akun utama Muse Direktur Umum.</b> Dashboard ini hanya menampilkan data. Tekan <b>Salin ID</b> pada servis atau transaksi, lalu tempel ke Muse akun utama (chat utama atau WhatsApp Harry).</p>
+      <p class="catatan-akun-utama"><b>Pencatatan lewat akun utama Muse Direktur Umum.</b> Catat langsung lewat tombol <b>Catat</b> di bawah dengan kata sandi tulis, atau tekan <b>Salin ID</b> pada servis atau transaksi, lalu tempel ke Muse akun utama (chat utama atau WhatsApp Harry).</p>
 
       <div class="galat" id="galat" role="alert"></div>
 
@@ -436,6 +462,40 @@
           <div class="d" id="statStokKet">Memuat…</div>
         </div>
       </div>
+
+
+      <!-- Catat lewat dashboard -->
+      <section class="blok" aria-label="Catat lewat dashboard">
+        <div class="blok-head">
+          <div>
+            <h2>Catat</h2>
+            <p>Tinggal klik, tanpa ketik panjang. Kata sandi tulis diperiksa server; catatan masuk antrean akun utama.</p>
+          </div>
+        </div>
+        <div class="catat-grid">
+          <button class="btn-catat" type="button" data-catat="servis_masuk">Servis masuk</button>
+          <button class="btn-catat" type="button" data-catat="pemasukan">Pemasukan</button>
+          <button class="btn-catat" type="button" data-catat="pengeluaran">Pengeluaran</button>
+          <button class="btn-catat sekunder" type="button" data-catat="ubah_status">Ubah status servis</button>
+          <button class="btn-catat sekunder" type="button" data-catat="pribadi">Keuangan pribadi</button>
+          <button class="btn-catat sekunder" type="button" data-catat="rumah">Bangun rumah</button>
+        </div>
+        <form class="form-catat" id="formCatat" hidden>
+          <h3 id="judulCatat">Catat</h3>
+          <div id="isiCatat"></div>
+          <label>Kata sandi tulis
+            <input id="sandiCatat" type="password" autocomplete="off" placeholder="Kata sandi uang Harry" />
+          </label>
+          <div class="peringatan" id="peringatanCatat" hidden></div>
+          <div class="pratinjau" id="pratinjauCatat" hidden></div>
+          <p class="pesan-password" id="pesanCatat" role="alert"></p>
+          <div class="form-aksi">
+            <button class="btn-buka" type="button" id="btnPratinjau">Pratinjau</button>
+            <button class="btn-buka" type="submit" id="btnKirimCatat" hidden>Konfirmasi, kirim catatan</button>
+            <button class="btn-batal" type="button" id="btnBatalCatat">Batal</button>
+          </div>
+        </form>
+      </section>
 
       <!-- Servis masih berjalan -->
       <section class="blok" aria-label="Servis masih berjalan">
@@ -487,7 +547,7 @@
         </section>
       </div>
 
-      <footer><b>Pencatatan lewat akun utama Muse Direktur Umum.</b> Dashboard ini hanya menampilkan data snapshot terbit dari akun utama.</footer>
+      <footer><b>Pencatatan lewat akun utama Muse Direktur Umum.</b> Catatan dari dashboard masuk antrean akun utama; dashboard menampilkan snapshot terbit dari akun utama.</footer>
     </main>
 
     <div class="toast-salin" id="toastSalin" role="status" aria-live="polite"></div>
@@ -1130,5 +1190,154 @@
         setInterval(ambilData, 60000);
       })();
     </script>
-  </body>
+  <script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var form=$('formCatat'),isi=$('isiCatat'),judul=$('judulCatat'),sandi=$('sandiCatat'),
+    pra=$('pratinjauCatat'),pesan=$('pesanCatat'),peringatan=$('peringatanCatat'),
+    btnPra=$('btnPratinjau'),btnKirim=$('btnKirimCatat');
+var jenis=null,ref=null,jobs=[];
+var JUDUL={servis_masuk:'Servis masuk',pemasukan:'Pemasukan',pengeluaran:'Pengeluaran / modal / penarikan',ubah_status:'Ubah status servis',pribadi:'Keuangan pribadi',rumah:'Bangun rumah'};
+function rp(n){return 'Rp'+Number(n||0).toLocaleString('id-ID')}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function chips(name,opts){return '<div class="chip-row" data-chip="'+name+'">'+opts.map(function(o,i){
+  return '<button type="button" class="chip" data-val="'+esc(o[0])+'" aria-pressed="'+(i===0)+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
+function nominal(){return '<label>Nominal (Rp)<input id="fJumlah" type="number" inputmode="numeric" min="1" placeholder="0"></label>'+
+  '<div class="chip-row">'+[50000,75000,100000,150000,250000,285000,450000].map(function(n){
+  return '<button type="button" class="chip" data-nominal="'+n+'">'+(n/1000)+' rb</button>'}).join('')+'</div>'}
+function akun(){return '<label>Akun</label>'+chips('akun',[['Kas Tunai','Tunai'],['Dompet Digital','Dompet'],['Bank','Bank']])}
+function jobSelect(opsional){
+  var open=jobs.filter(function(j){return ['baru_masuk','proses','menunggu_persetujuan','menunggu_sparepart','selesai'].indexOf(j.status)>=0});
+  return '<label>Pekerjaan servis'+(opsional?' (boleh kosong)':'')+'<select id="fJob">'+(opsional?'<option value="">— bukan servis —</option>':'')+
+    open.map(function(j){return '<option value="'+j.id+'">#'+j.id+' '+esc(j.customer)+' — '+esc(j.device)+' ('+esc(j.status)+', dibayar '+rp(j.paid_idr)+')</option>'}).join('')+'</select></label>'}
+function bangun(){
+  var h='';
+  if(jenis==='servis_masuk'){
+    h='<label>Nama pelanggan<input id="fPelanggan" autocomplete="off"></label>'+
+      '<label>Perangkat<input id="fPerangkat" autocomplete="off" placeholder="mis. Oppo A16"></label>'+
+      '<label>Keluhan</label>'+chips('keluhan',[['LCD','LCD'],['Baterai','Baterai'],['Konektor cas','Konektor cas'],['Mati total','Mati total'],['Lainnya','Lainnya']])+
+      '<label>Estimasi (Rp, boleh kosong)<input id="fEstimasi" type="number" inputmode="numeric" min="1"></label>';
+  }else if(jenis==='pemasukan'){
+    h=jobSelect(true)+nominal()+akun()+
+      '<label>Kategori</label>'+chips('kategori',[['servis','Servis'],['penjualan','Penjualan'],['pendapatan_lain','Lainnya']])+
+      '<label>Total tagihan servis (Rp, isi bila mau hitung sisa/lunas)<input id="fTagihan" type="number" inputmode="numeric" min="1"></label>';
+  }else if(jenis==='pengeluaran'){
+    h='<label>Jenis</label>'+chips('subjenis',[['pengeluaran','Pengeluaran'],['modal','Modal masuk'],['penarikan','Penarikan']])+
+      nominal()+akun()+
+      '<label>Kategori</label>'+chips('kategori',[['sparepart','Sparepart'],['operasional','Operasional'],['ongkir','Ongkir'],['proyek_skb','Proyek SKB'],['proyek_kesbangpol','Proyek Kesbangpol'],['fee_digital_prime','Fee'],['pengeluaran_lain','Lainnya']])+
+      '<label>Keterangan singkat<input id="fKet" autocomplete="off"></label>';
+  }else if(jenis==='ubah_status'){
+    h=jobSelect(false)+'<label>Status baru</label>'+chips('status',[['proses','Proses'],['selesai','Selesai'],['diserahkan','Diserahkan'],['dibatalkan','Dibatalkan']])+
+      '<label>Total tagihan (Rp, untuk hitung sisa saat diserahkan)<input id="fTagihan" type="number" inputmode="numeric" min="1"></label>'+
+      '<label><span><input type="checkbox" id="fSadar" style="width:auto"> Saya sadar bila masih ada sisa tagihan saat diserahkan</span></label>';
+  }else if(jenis==='pribadi'){
+    h=nominal()+'<label>Kategori</label>'+chips('kategori',[['makan','Makan'],['transport','Transport'],['keluarga','Keluarga'],['lainnya','Lainnya']])+
+      '<label>Keterangan singkat<input id="fKet" autocomplete="off"></label><p>Terpisah dari Lab Ponsel, tidak tampil di dashboard publik.</p>';
+  }else if(jenis==='rumah'){
+    h=nominal()+'<label>Kategori</label>'+chips('kategori',[['material','Material'],['tukang','Tukang'],['angkut','Angkut'],['lainnya','Lainnya']])+
+      '<label>Keterangan singkat<input id="fKet" autocomplete="off"></label><p>Terpisah dari Lab Ponsel, tidak tampil di dashboard publik.</p>';
+  }
+  isi.innerHTML=h;
+  isi.querySelectorAll('[data-chip]').forEach(function(row){
+    row.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-val]'); if(!b)return;
+      row.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true'); sembunyiPra();
+    });
+  });
+  isi.querySelectorAll('[data-nominal]').forEach(function(b){
+    b.addEventListener('click',function(){$('fJumlah').value=b.dataset.nominal; sembunyiPra();});
+  });
+  isi.querySelectorAll('input,select').forEach(function(el){el.addEventListener('input',sembunyiPra)});
+}
+function chipVal(name){var el=isi.querySelector('[data-chip="'+name+'"] button[aria-pressed="true"]');return el?el.dataset.val:null}
+function num(id){var el=$(id);var v=el?parseInt(el.value,10):NaN;return isNaN(v)?null:v}
+function jobById(id){return jobs.find(function(j){return j.id===id})}
+function kumpul(){
+  var d={},type=jenis;
+  if(jenis==='servis_masuk'){
+    d={pelanggan:$('fPelanggan').value.trim(),perangkat:$('fPerangkat').value.trim(),keluhan:chipVal('keluhan')};
+    var est=num('fEstimasi'); if(est)d.estimasi=est;
+    if(!d.pelanggan||!d.perangkat)return{err:'Nama pelanggan dan perangkat wajib diisi.'};
+  }else if(jenis==='ubah_status'){
+    var jid=num('fJob'); if(!jid)return{err:'Pilih pekerjaan servis.'};
+    d={job_id:jid,status_baru:chipVal('status')};
+    var tg=num('fTagihan'); if(tg)d.tagihan=tg;
+    var job=jobById(jid);
+    if(d.status_baru==='diserahkan'&&tg!=null){
+      var sisa=tg-(job?job.paid_idr||0:0);
+      if(sisa>0&&!$('fSadar').checked)return{err:'Masih ada sisa tagihan '+rp(sisa)+'. Centang konfirmasi sadar dulu, atau catat pembayaran dulu. Diserahkan tidak otomatis lunas.'};
+      d.sisa_tagihan=sisa;
+    }
+  }else{
+    var jml=num('fJumlah'); if(!jml||jml<=0)return{err:'Nominal wajib diisi.'};
+    d={jumlah:jml,kategori:chipVal('kategori')};
+    if(jenis==='pemasukan'){
+      d.akun=chipVal('akun'); var jj=num('fJob'); if(jj)d.job_id=jj;
+      var t2=num('fTagihan'); if(t2)d.tagihan=t2;
+    }else if(jenis==='pengeluaran'){
+      type=chipVal('subjenis')||'pengeluaran'; d.akun=chipVal('akun');
+      if(type==='modal')d.kategori='modal'; if(type==='penarikan')d.kategori='prive';
+      d.keterangan=$('fKet').value.trim()||d.kategori;
+    }else{
+      d.keterangan=$('fKet').value.trim()||d.kategori;
+    }
+  }
+  return{type:type,data:d};
+}
+function ringkas(k){
+  var d=k.data,lines=[JUDUL[jenis]||k.type];
+  if(k.type==='servis_masuk')lines.push(d.pelanggan+' — '+d.perangkat,'Keluhan: '+d.keluhan+(d.estimasi?', estimasi '+rp(d.estimasi):''),'Status awal: baru masuk, belum tagihan.');
+  else if(k.type==='ubah_status'){var j=jobById(d.job_id);lines.push('#'+d.job_id+' '+(j?j.customer+' — '+j.device:''),'Status: '+(j?j.status:'?')+' → '+d.status_baru);
+    if(d.sisa_tagihan!=null)lines.push(d.sisa_tagihan>0?'Sisa tagihan: '+rp(d.sisa_tagihan)+' (belum lunas)':'Tagihan tertutup pembayaran (lunas).');}
+  else{lines.push('Jumlah: '+rp(d.jumlah),'Kategori: '+d.kategori+(d.akun?', akun '+d.akun:''));
+    if(d.job_id){var jj=jobById(d.job_id);lines.push('Servis #'+d.job_id+(jj?' '+jj.customer:''));
+      if(d.tagihan!=null){var sisa=d.tagihan-((jj?jj.paid_idr||0:0)+d.jumlah);
+        lines.push(sisa>0?'Sisa setelah bayar ini: '+rp(sisa)+' (belum lunas)':'Pembayaran menutup tagihan (lunas setelah diterima).');}}
+    if(k.type==='modal')lines.push('Modal masuk, bukan laba.');
+    if(k.type==='penarikan')lines.push('Penarikan, bukan biaya/laba.');}
+  lines.push('Masuk antrean akun utama untuk ditulis final. Ref: '+ref);
+  return lines.join('\n');
+}
+function sembunyiPra(){pra.hidden=true;btnKirim.hidden=true;btnPra.hidden=false;pesan.textContent='';peringatan.hidden=true}
+document.querySelectorAll('[data-catat]').forEach(function(b){
+  b.addEventListener('click',function(){
+    jenis=b.dataset.catat;
+    ref='DASH-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();
+    judul.textContent=JUDUL[jenis]; sandi.value=''; sembunyiPra(); bangun();
+    form.hidden=false; form.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+$('btnBatalCatat').addEventListener('click',function(){form.hidden=true;sandi.value=''});
+btnPra.addEventListener('click',function(){
+  var k=kumpul(); if(k.err){pesan.textContent=k.err;return}
+  pra.textContent=ringkas(k); pra.hidden=false; btnPra.hidden=true; btnKirim.hidden=false; pesan.textContent='';
+});
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  var k=kumpul(); if(k.err){pesan.textContent=k.err;return}
+  if(!sandi.value){pesan.textContent='Kata sandi tulis wajib diisi.';return}
+  btnKirim.disabled=true; btnKirim.textContent='Mengirim…'; pesan.textContent='';
+  fetch('/api/catat',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({password:sandi.value,ref:ref,type:k.type,data:k.data})})
+  .then(function(r){return r.json().then(function(d){return{status:r.status,d:d}})})
+  .then(function(x){
+    sandi.value='';
+    if(x.status===201){
+      pra.textContent='Tercatat di antrean akun utama.\nRef: '+x.d.ref+'\nAkun utama menulis final lalu dashboard diperbarui.';
+      btnKirim.hidden=true; btnPra.hidden=true;
+    }else{
+      btnKirim.disabled=false; btnKirim.textContent='Konfirmasi, kirim catatan';
+      pesan.textContent=x.d.error==='kata_sandi_salah'?'Kata sandi salah, ditolak server.':
+        x.d.error==='terlalu_banyak_percobaan'?'Terlalu banyak percobaan, tunggu 10 menit.':
+        x.d.error==='ref_sudah_dipakai'?'Catatan ini sudah terkirim (ref sama ditolak).':
+        'Gagal: '+(x.d.error||x.status);
+    }
+  }).catch(function(){btnKirim.disabled=false;btnKirim.textContent='Konfirmasi, kirim catatan';pesan.textContent='Jaringan gagal, coba lagi.'});
+});
+fetch('/api/data').then(function(r){return r.json()}).then(function(d){jobs=d.jobs||[]}).catch(function(){});
+})();
+</script>
+</body>
 </html>
